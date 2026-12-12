@@ -10,6 +10,7 @@ import Head from 'next/head';
 import { useSystemDesign } from '../design-system/useSystemDesign';
 import { validateEnv } from '../utils/env';
 import { logger } from '../utils/logger';
+import { logConsoleBanner } from '../utils/consoleBanner';
 
 // Validate environment only when the app is actually running on the server.
 // `next build` does not need app runtime secrets, so skip noisy build-time logs.
@@ -25,6 +26,8 @@ if (typeof window === 'undefined' && !isProductionBuild) {
     logger.warn(`[ENV] ${envResult.warnings.join('\n[ENV] ')}`);
   }
 }
+
+logConsoleBanner();
 
 const AppContent: FC<AppProps> = ({
   Component,

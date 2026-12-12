@@ -21,7 +21,7 @@ describe('PortfolioMode', () => {
   it('renders all featured projects by default', () => {
     const wrap = mount(<PortfolioMode onBackToChooser={jest.fn()} />);
 
-    expect(wrap.find(Styled.ProjectCard)).toHaveLength(23);
+    expect(wrap.find(Styled.ProjectCard)).toHaveLength(27);
     expect(wrap.text()).toContain('CloudSentinel');
   });
 

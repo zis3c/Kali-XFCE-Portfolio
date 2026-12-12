@@ -38,7 +38,7 @@ Defensive/SOC:    SSH Honeypots (CloudSentinel), Threat Detection, Automated Fir
                   SIEM/SOAR Workflows, ClickHouse Log Aggregations, Incident Response
 Programming:      Python, C, C++, TypeScript, JavaScript, PHP, SQL, Bash
 Web & Frameworks: React, Next.js, Laravel 13, Inertia.js, Tailwind CSS, FastAPI, Node.js
-Databases/Cloud:  PostgreSQL, ClickHouse, Redis, Docker, Linux, DigitalOcean, Git / CI/CD
+Databases/Cloud:  PostgreSQL, ClickHouse, Redis, Docker, Linux, DigitalOcean, Microsoft Azure, Git / CI/CD
 AI & Automation:  Codex, DeepSeek, Antigravity, Agentic Workflows, Telegram Bots, CLI Tools
 Languages:        Bahasa Melayu (Native), English (Fluent)`;
 
@@ -91,7 +91,7 @@ fi`;
 
 // Real GitHub project READMEs
 const cloudSentinelReadme = `# CloudSentinel: SSH Honeypot & Threat Detection System (FYP)
-A high-interaction SSH honeypot deployed on DigitalOcean designed to capture brute-force intrusions and attacker commands in real time.
+A high-interaction SSH honeypot deployed on Microsoft Azure designed to capture brute-force intrusions and attacker commands in real time.
 
 ## Key Features
 - HASSH client fingerprinting & 20 MITRE ATT&CK rules to classify scanner traffic.
@@ -104,7 +104,7 @@ A high-interaction SSH honeypot deployed on DigitalOcean designed to capture bru
 - Next.js + TypeScript (Dashboard)
 - ClickHouse (Time-series log storage)
 - Redis (Session cache & pub/sub)
-- DigitalOcean (Cloud deployment)
+- Microsoft Azure (Cloud deployment)
 - iptables / firewall automation`;
 
 const redLilygoReadme = `# RedLilyGO: ESP32-S3 Security Testing Firmware
@@ -152,7 +152,7 @@ Workspace automation and reverse engineering toolkit developed for the USAS CTF 
 - Ghidra, IDA Pro, x64dbg, GDB+GEF, Frida
 - CTFd REST API`;
 
-const stemWebReadme = `# STEM-USAS Web Portal
+const stemWebReadme = `# STEM-Web Portal
 Official student association portal for STEM Universiti Sultan Azlan Shah (stem.zis3c.dev).
 
 ## Key Features
@@ -254,6 +254,59 @@ Basic IoT cloud infrastructure for KSC6493. Automated lab setup featuring Traefi
 - Shell / Docker Compose
 - Traefik + Node-RED
 - Mosquitto MQTT`;
+
+const jomSubuhReadme = `# JomSubuh
+A lightweight PWA for building a consistent Subuh prayer habit at any surau or mosque chosen by the user.
+
+## Key Features
+- JAKIM prayer times and OpenStreetMap mosque discovery.
+- Attendance verified by 150m GPS proximity.
+- Zero-retention evidence capture processed in server memory.
+
+## Stack
+- React 19 + TypeScript + Vite (PWA)
+- Tailwind CSS
+- FastAPI + PostgreSQL
+- MIT Licensed`;
+
+const faceRecognitionReadme = `# Face-Recognition
+Real-time browser-based facial recognition powered by TensorFlow.js and face-api, paired with a low-light pattern-recognition anomaly sensor.
+
+## Key Features
+- Client-side ML inference with TinyFaceDetector, AgeGenderNet, and FaceExpressionNet via WebGL.
+- All video frames stay on the device with zero backend uploads.
+- Optional low-light luminance analyzer for creative ghost-sensor demos.
+
+## Stack
+- TensorFlow.js + face-api
+- JavaScript / HTML5 / CSS
+- Cloudflare Workers deployment`;
+
+const floodAlertReadme = `# FloodAlert-ESP32
+End-to-end flood monitoring firmware for the ESP32.
+
+## Key Features
+- JSN-SR04T ultrasonic water level, rain sensor, and DHT22 telemetry.
+- Latched alert logic with local buzzer, status LED, and SSD1306 OLED.
+- JSON telemetry over MQTT to Node-RED, InfluxDB, and Grafana.
+- Alert math covered by native unit tests.
+
+## Stack
+- C++ (PlatformIO / Arduino)
+- MQTT
+- Node-RED + InfluxDB + Grafana`;
+
+const stealthThemeReadme = `# Stealth-Theme-Opencode
+A low-key, monochrome OpenCode TUI theme that blends into a plain terminal.
+
+## Key Features
+- Transparent surfaces and a gray-only palette with light/dark variants.
+- Native installers for Linux, macOS, and Windows (Bash + PowerShell).
+- Reversible uninstallers restore the default theme.
+
+## Stack
+- Shell / PowerShell
+- OpenCode theme JSON`;
 
 /** The full virtual filesystem tree */
 const fsTree: FsNode = {
@@ -357,7 +410,7 @@ const fsTree: FsNode = {
                       name: 'honeypot.py',
                       type: 'file',
                       content:
-                        '# CloudSentinel SSH Honeypot Core\n# DigitalOcean deployment with HASSH & MITRE ATT&CK rules',
+                        '# CloudSentinel SSH Honeypot Core\n# Microsoft Azure deployment with HASSH & MITRE ATT&CK rules',
                       size: 3100,
                     },
                   ],
@@ -663,6 +716,54 @@ const fsTree: FsNode = {
                       content:
                         '# RE-App-UMC-Student-USAS (Private Research)\nAndroid mobile application security review and high-level Smali static analysis. Sensitive details are kept private.',
                       size: 210,
+                    },
+                  ],
+                },
+                {
+                  name: 'JomSubuh',
+                  type: 'dir',
+                  children: [
+                    {
+                      name: 'README.md',
+                      type: 'file',
+                      content: jomSubuhReadme,
+                      size: 300,
+                    },
+                  ],
+                },
+                {
+                  name: 'Face-Recognition',
+                  type: 'dir',
+                  children: [
+                    {
+                      name: 'README.md',
+                      type: 'file',
+                      content: faceRecognitionReadme,
+                      size: 300,
+                    },
+                  ],
+                },
+                {
+                  name: 'FloodAlert-ESP32',
+                  type: 'dir',
+                  children: [
+                    {
+                      name: 'README.md',
+                      type: 'file',
+                      content: floodAlertReadme,
+                      size: 300,
+                    },
+                  ],
+                },
+                {
+                  name: 'Stealth-Theme-Opencode',
+                  type: 'dir',
+                  children: [
+                    {
+                      name: 'README.md',
+                      type: 'file',
+                      content: stealthThemeReadme,
+                      size: 280,
                     },
                   ],
                 },

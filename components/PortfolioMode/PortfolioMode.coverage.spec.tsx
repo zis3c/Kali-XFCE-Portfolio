@@ -2,6 +2,7 @@ import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
 import PortfolioMode from './PortfolioMode';
+import { featuredProjects } from './PortfolioMode.data';
 import * as Styled from './PortfolioMode.styles';
 
 describe('PortfolioMode coverage', () => {
@@ -50,7 +51,12 @@ describe('PortfolioMode coverage', () => {
     });
     wrap.update();
 
-    expect(wrap.find(Styled.ProjectCard).at(22).prop('isFocused')).toBe(true);
+    expect(
+      wrap
+        .find(Styled.ProjectCard)
+        .at(featuredProjects.length - 1)
+        .prop('isFocused')
+    ).toBe(true);
   });
 
   it('runs the Go to About palette action', () => {

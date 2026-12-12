@@ -7,14 +7,14 @@ const quote = (filenames) =>
 
 module.exports = {
   // Type check TypeScript files
-  '**/*.(ts|tsx)': () => 'npx tsc --noEmit',
+  '**/*.(ts|tsx)': () => 'tsc --noEmit',
 
   // Lint then format TypeScript and JavaScript files
   '**/*.(ts|tsx|js)': (filenames) => [
     `npm run lint`,
-    `npx prettier --write ${quote(filenames)}`,
+    `prettier --write ${quote(filenames)}`,
   ],
 
   // Format MarkDown and JSON
-  '**/*.(md|json)': (filenames) => `npx prettier --write ${quote(filenames)}`,
+  '**/*.(md|json)': (filenames) => `prettier --write ${quote(filenames)}`,
 };
