@@ -10,7 +10,7 @@
 ![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)
 
 <p align="center">
-  <img src="docs/assets/preview.png" alt="Kali XFCE Portfolio preview" width="900">
+  <img src="docs/assets/preview.webp" alt="Kali XFCE Portfolio preview" width="900">
 </p>
 
 <p align="center">
