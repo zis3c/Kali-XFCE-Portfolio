@@ -3,15 +3,7 @@ import { IContextMenuItem } from '../ContextMenuItem/ContextMenuItem';
 import { useActions } from '../../hooks/useActions';
 import { IconSortVariant } from '../../types/redux/ui-reducer-types';
 import Terminal from '../Apps/Terminal/Terminal';
-import {
-  FiFilter,
-  FiGrid,
-  FiInfo,
-  FiMonitor,
-  FiRefreshCw,
-  FiRotateCw,
-  FiTrello,
-} from 'react-icons/fi';
+import { FiFilter, FiInfo, FiRefreshCw, FiTrello } from 'react-icons/fi';
 import About from '../About/About';
 
 /**
@@ -21,7 +13,6 @@ import About from '../About/About';
  */
 export const useContextMenuConfig = (): {
   desktopContextMenuContent: IContextMenuItem[];
-  systemTrayContextMenuContent: IContextMenuItem[];
 } => {
   const { sortDesktopIcons, openWindow, undoLastDeleteDesktopApp } =
     useActions();
@@ -45,7 +36,7 @@ export const useContextMenuConfig = (): {
     openWindow({
       windowName: 'About OS',
       isOpen: true,
-      windowIcon: '/assets/portfolio/skills/linux-original.svg',
+      windowIcon: '/assets/portfolio/skills/linux-original.webp',
       size: {
         width: 0.4 * window.innerWidth,
         height: 0.6 * window.innerHeight,
@@ -76,75 +67,18 @@ export const useContextMenuConfig = (): {
     },
     {
       id: 3,
-      text: 'Paste',
-      action: null,
-      withIcon: <FiRotateCw className={'icon'} />,
-    },
-    {
-      id: 4,
       text: 'Undo Delete',
       action: undoLastDeleteDesktopApp,
       withIcon: <FiRefreshCw className={'icon'} />,
       withUnderline: true,
     },
     {
-      id: 5,
-      text: 'Desktop Settings',
-      action: null,
-      withIcon: <FiMonitor className={'icon'} />,
-    },
-    {
-      id: 6,
-      text: 'Applications',
-      action: null,
-      withIcon: <FiGrid className={'icon'} />,
-    },
-    {
-      id: 7,
+      id: 4,
       text: 'About',
       action: openAbout,
-      withUnderline: true,
       withIcon: <FiInfo className={'icon'} />,
     },
   ];
 
-  const systemTrayContextMenuContent: IContextMenuItem[] = [
-    {
-      id: 1,
-      text: 'Align Icons',
-      action: null,
-      hoverMenuItems: [
-        { id: 1, text: 'Left', action: null },
-        { id: 2, text: 'Center', action: null },
-        { id: 3, text: 'Right', action: null },
-      ],
-      withUnderline: true,
-    },
-    {
-      id: 2,
-      text: 'Search',
-      action: null,
-      hoverMenuItems: [
-        { id: 1, text: 'Show', action: null },
-        { id: 2, text: 'Hide', action: null },
-      ],
-    },
-    {
-      id: 3,
-      text: 'Widgets',
-      action: null,
-      hoverMenuItems: [
-        { id: 1, text: 'Show', action: null },
-        { id: 2, text: 'Hide', action: null },
-      ],
-      withUnderline: true,
-    },
-    {
-      id: 4,
-      text: 'Show Desktop',
-      action: null,
-    },
-  ];
-
-  return { desktopContextMenuContent, systemTrayContextMenuContent };
+  return { desktopContextMenuContent };
 };

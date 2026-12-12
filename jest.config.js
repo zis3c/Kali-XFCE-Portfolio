@@ -35,7 +35,6 @@ module.exports = {
   },
   // Enzyme stays here as a compatibility layer for the existing component specs.
   setupFiles: ['<rootDir>/enzyme.js', '<rootDir>/test/polyfills.js'],
-  preset: 'ts-jest',
   testPathIgnorePatterns: [
     '/.next/',
     '/node_modules/',
@@ -43,7 +42,6 @@ module.exports = {
     '/tests/',
     '/coverage/',
     '/.storybook/',
-    '/e2e/',
   ],
   testRegex: '(/__test__/.*|\\.(test|spec))\\.(ts|tsx|js)$',
   testURL: 'http://localhost',

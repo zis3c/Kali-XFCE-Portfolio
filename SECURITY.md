@@ -18,11 +18,11 @@ Do not open a public issue for a vulnerability. Reports are reviewed on a best-e
 
 In scope:
 
-- the Next.js application, API routes, and build configuration in this repository
+- the Next.js application and build configuration in this repository
 - dependency vulnerabilities that affect the production bundle
 
 Out of scope:
 
 - the simulated Kali desktop acting like a real operating system
 - content injection through the portfolio's own static data files
-- vulnerabilities in third-party services such as MongoDB Atlas or Vercel
+- vulnerabilities in third-party services such as Vercel or GitHub Actions

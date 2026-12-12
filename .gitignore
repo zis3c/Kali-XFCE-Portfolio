@@ -35,11 +35,7 @@ yarn-error.log*
 
 # vercel
 .vercel
-git
 
 .idea
-.vercel
-
-.vercel
 
 tsconfig.tsbuildinfo

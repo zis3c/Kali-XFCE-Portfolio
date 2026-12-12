@@ -5,7 +5,7 @@ Thanks for taking a look at this project. Issues and pull requests are welcome.
 ## Setup
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 cp .env.example .env.local
 npm run dev
 ```

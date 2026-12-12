@@ -182,7 +182,7 @@ const Container = styled.div`
 const Wallpaper = styled.div`
   position: absolute;
   inset: 0;
-  background: url('/kali-neon.png') center/cover no-repeat;
+  background: url('/kali-neon.webp') center/cover no-repeat;
 `;
 
 const Backdrop = styled.div`

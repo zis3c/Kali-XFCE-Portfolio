@@ -2,7 +2,6 @@ import type { NextPage } from 'next';
 import React, { useState, useCallback, useEffect } from 'react';
 import Desktop from '../components/Desktop/Desktop';
 import DesktopLayout from '../components/DesktopLayout/DesktopLayout';
-import { wrapper } from '../store';
 import Loader from '../components/Loader/Loader';
 import LoginScreen from '../components/LoginScreen/LoginScreen';
 import { SESSION_ACTION_EVENT, SessionAction } from '../utils/session-actions';
@@ -171,11 +170,10 @@ const Home: NextPage<ServerProps> = ({ title }) => {
 /*  Data fetching                                                      */
 /* ------------------------------------------------------------------ */
 
-export const getStaticProps = wrapper.getStaticProps(() => async () => ({
+export const getStaticProps = async () => ({
   props: {
     title: 'zis3c@kali',
   },
-  revalidate: 3600,
-}));
+});
 
 export default Home;

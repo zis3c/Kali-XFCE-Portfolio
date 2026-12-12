@@ -36,14 +36,14 @@ fails CI, while small refactors do not.
 
 | Area       | Suites | Focus                                                                         |
 | ---------- | ------ | ----------------------------------------------------------------------------- |
-| Components | 58     | boot, login, desktop, taskbar, terminal, file manager, editor, portfolio mode |
+| Components | 57     | boot, login, desktop, taskbar, terminal, file manager, editor, portfolio mode |
 | Redux      | 8      | reducers and action creators (UI, windows)                                    |
 | Utilities  | 6      | filesystem, logging, env, notifications, devtools banner                      |
 | Hooks      | 3      | hover, mouse coordinates, reduced motion                                      |
-| Pages      | 4      | home flow, error page, health                                                 |
+| Pages      | 3      | home flow, error page                                                         |
 | Design     | 1      | global styles                                                                 |
 
-The current suite is 80 files and 439 tests.
+The current suite is 78 files and 429 tests.
 
 Run a single suite with `npx jest <path>`.
 
@@ -55,7 +55,7 @@ reason and a review date; it is currently empty.
 
 The production tree is on Next.js 16.4.6. Overrides pin Next's nested `postcss`
 to the patched 8.5.x line, `minimatch` under TypeScript ESLint to 11.0.x,
-`ws` (via jsdom) to 7.5.14, and `@tootallnate/once` to 2.0.1.
+`ws` (via jsdom) to 7.5.x, and `@tootallnate/once` to 2.0.1.
 
 Storybook 6 was removed because it was not used by the app, CI, or deployment
 and pulled in the vulnerable webpack/tar/postcss toolchain.

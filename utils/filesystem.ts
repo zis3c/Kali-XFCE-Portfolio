@@ -1,3 +1,5 @@
+import { featuredProjects } from '../components/PortfolioMode/PortfolioMode.data';
+
 /**
  * Simulated Linux filesystem for Kali Xfce portfolio OS.
  * Used by Terminal and Thunar File Manager.
@@ -308,6 +310,118 @@ A low-key, monochrome OpenCode TUI theme that blends into a plain terminal.
 - Shell / PowerShell
 - OpenCode theme JSON`;
 
+const projectReadmes: Record<string, string> = {
+  'CloudSentinel (FYP)': cloudSentinelReadme,
+  RedLilyGO: redLilygoReadme,
+  JanjiCare: janjiCareReadme,
+  'Google-Form-Spammer': googleFormSpammerReadme,
+  'Codex-notifier-vscode': codexNotifierReadme,
+  'CTF-Pipeline': ctfPipelineReadme,
+  'Kali-XFCE-Portfolio':
+    '# Kali-XFCE-Portfolio\nInteractive portfolio simulating Kali Linux XFCE desktop with apps, terminal, and session flow (Next.js, TypeScript, Redux).',
+  'STEM-Telebot': stemTelebotReadme,
+  'STEM-Web': stemWebReadme,
+  'USAS-Assignment-Notifier': usasNotifierReadme,
+  'USAS-Class-Timetable':
+    '# USAS-Class-Timetable\nThe timetable portal for USAS students to manage, view, and export their class schedules (jadualkelas.zis3c.dev).',
+  'LLM-API-Lab':
+    '# LLM-API-Lab\nLightweight static playground for testing LLM provider integrations with OpenAPI contract and browser dashboard.',
+  'LilyGO-T-Dongle-S3-Firmware':
+    '# LilyGO-T-Dongle-S3-Firmware\nLilyGO T-Dongle-S3 firmware with board matrix, flash helper, smoke test, docs, and release validation.',
+  QRBot: qrbotReadme,
+  'MLBB-CounterDraft':
+    '# MLBB-CounterDraft\nMobile Legends draft helper with live sync, hero catalog hygiene, and scoring logic (Next.js, TypeScript).',
+  'USAS-VC-Evaluation-Automator':
+    '# USAS-VC-Evaluation-Automator\nLightweight JavaScript automation tool and userscript for the Course Teaching Evaluation Form on USAS VirtualCampus.',
+  'basic-iot-cloud-setup': iotCloudReadme,
+  'USAS-Launcher': usasLauncherReadme,
+  Tgreactsort: tgreactsortReadme,
+  'Polyglot-File': polyglotReadme,
+  'Compilation-and-RE-Process': compilationREReadme,
+  'CTF-Writeups': ctfWriteupsReadme,
+  'RE-App-UMC-Student-USAS':
+    '# RE-App-UMC-Student-USAS (Private Research)\nAndroid mobile application security review and high-level Smali static analysis. Sensitive details are kept private.',
+  JomSubuh: jomSubuhReadme,
+  'Face-Recognition': faceRecognitionReadme,
+  'FloodAlert-ESP32': floodAlertReadme,
+  'Stealth-Theme-Opencode': stealthThemeReadme,
+};
+
+const projectFiles: Record<string, FsNode[]> = {
+  'CloudSentinel (FYP)': [
+    {
+      name: 'honeypot.py',
+      type: 'file',
+      content:
+        '# CloudSentinel SSH Honeypot Core\n# Microsoft Azure deployment with HASSH & MITRE ATT&CK rules',
+      size: 3100,
+    },
+  ],
+  RedLilyGO: [
+    {
+      name: 'firmware.cpp',
+      type: 'file',
+      content:
+        '// RedLilyGO ESP32-S3 Firmware\n// USB HID payload automation & Wi-Fi PCAP capture',
+      size: 2800,
+    },
+  ],
+  JanjiCare: [
+    {
+      name: 'routes.php',
+      type: 'file',
+      content:
+        '<?php // JanjiCare routes: Laravel 13, Inertia & LiveKit WebRTC ?>',
+      size: 1500,
+    },
+  ],
+  'CTF-Pipeline': [
+    {
+      name: 'pipeline.py',
+      type: 'file',
+      content:
+        '# Dot Zero CTF Pipeline Automation\n# CTFd challenge fetcher & write-up generator',
+      size: 2200,
+    },
+  ],
+  'STEM-Telebot': [
+    {
+      name: 'bot.py',
+      type: 'file',
+      content: '# STEM Telebot main entry',
+      size: 2400,
+    },
+  ],
+  'Polyglot-File': [
+    {
+      name: 'polyglot.py',
+      type: 'file',
+      content: '# Polyglot file generator',
+      size: 1800,
+    },
+  ],
+};
+
+const projectNodes: FsNode[] = featuredProjects.map((project) => {
+  const folderName = project.name.replace(/\s*\(FYP\)$/, '');
+  const readme =
+    projectReadmes[project.name] ?? `# ${project.name}\n${project.summary}`;
+
+  return {
+    name: folderName,
+    type: 'dir',
+    children: [
+      {
+        name: 'README.md',
+        type: 'file',
+        content: readme,
+        size: readme.length,
+      },
+      ...(projectFiles[project.name] ?? []),
+    ],
+  };
+});
+
 /** The full virtual filesystem tree */
 const fsTree: FsNode = {
   name: '/',
@@ -395,379 +509,7 @@ const fsTree: FsNode = {
             {
               name: 'Projects',
               type: 'dir',
-              children: [
-                {
-                  name: 'CloudSentinel',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: cloudSentinelReadme,
-                      size: 420,
-                    },
-                    {
-                      name: 'honeypot.py',
-                      type: 'file',
-                      content:
-                        '# CloudSentinel SSH Honeypot Core\n# Microsoft Azure deployment with HASSH & MITRE ATT&CK rules',
-                      size: 3100,
-                    },
-                  ],
-                },
-                {
-                  name: 'RedLilyGO',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: redLilygoReadme,
-                      size: 380,
-                    },
-                    {
-                      name: 'firmware.cpp',
-                      type: 'file',
-                      content:
-                        '// RedLilyGO ESP32-S3 Firmware\n// USB HID payload automation & Wi-Fi PCAP capture',
-                      size: 2800,
-                    },
-                  ],
-                },
-                {
-                  name: 'JanjiCare',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: janjiCareReadme,
-                      size: 350,
-                    },
-                    {
-                      name: 'routes.php',
-                      type: 'file',
-                      content:
-                        '<?php // JanjiCare routes: Laravel 13, Inertia & LiveKit WebRTC ?>',
-                      size: 1500,
-                    },
-                  ],
-                },
-                {
-                  name: 'CTF-Pipeline',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: ctfPipelineReadme,
-                      size: 340,
-                    },
-                    {
-                      name: 'pipeline.py',
-                      type: 'file',
-                      content:
-                        '# Dot Zero CTF Pipeline Automation\n# CTFd challenge fetcher & write-up generator',
-                      size: 2200,
-                    },
-                  ],
-                },
-                {
-                  name: 'STEM-Web',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: stemWebReadme,
-                      size: 280,
-                    },
-                  ],
-                },
-                {
-                  name: 'STEM-Telebot',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: stemTelebotReadme,
-                      size: 240,
-                    },
-                    {
-                      name: 'bot.py',
-                      type: 'file',
-                      content: '# STEM Telebot main entry',
-                      size: 2400,
-                    },
-                  ],
-                },
-                {
-                  name: 'QRBot',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: qrbotReadme,
-                      size: 260,
-                    },
-                  ],
-                },
-                {
-                  name: 'Polyglot-File',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: polyglotReadme,
-                      size: 280,
-                    },
-                    {
-                      name: 'polyglot.py',
-                      type: 'file',
-                      content: '# Polyglot file generator',
-                      size: 1800,
-                    },
-                  ],
-                },
-                {
-                  name: 'CTF-Writeups',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: ctfWriteupsReadme,
-                      size: 220,
-                    },
-                  ],
-                },
-                {
-                  name: 'Compilation-and-RE-Process',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: compilationREReadme,
-                      size: 300,
-                    },
-                  ],
-                },
-                {
-                  name: 'Tgreactsort',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: tgreactsortReadme,
-                      size: 260,
-                    },
-                  ],
-                },
-                {
-                  name: 'Google-Form-Spammer',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: googleFormSpammerReadme,
-                      size: 280,
-                    },
-                  ],
-                },
-                {
-                  name: 'USAS-Launcher',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: usasLauncherReadme,
-                      size: 240,
-                    },
-                  ],
-                },
-                {
-                  name: 'USAS-Assignment-Notifier',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: usasNotifierReadme,
-                      size: 220,
-                    },
-                  ],
-                },
-                {
-                  name: 'Codex-notifier-vscode',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: codexNotifierReadme,
-                      size: 240,
-                    },
-                  ],
-                },
-                {
-                  name: 'basic-iot-cloud-setup',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: iotCloudReadme,
-                      size: 300,
-                    },
-                  ],
-                },
-                {
-                  name: 'Kali-XFCE-Portfolio',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content:
-                        '# Kali-XFCE-Portfolio\nInteractive portfolio simulating Kali Linux XFCE desktop with apps, terminal, and session flow (Next.js, TypeScript, Redux).',
-                      size: 260,
-                    },
-                  ],
-                },
-                {
-                  name: 'USAS-Class-Timetable',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content:
-                        '# USAS-Class-Timetable\nThe timetable portal for USAS students to manage, view, and export their class schedules (jadualkelas.zis3c.dev).',
-                      size: 240,
-                    },
-                  ],
-                },
-                {
-                  name: 'LLM-API-Lab',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content:
-                        '# LLM-API-Lab\nLightweight static playground for testing LLM provider integrations with OpenAPI contract and browser dashboard.',
-                      size: 230,
-                    },
-                  ],
-                },
-                {
-                  name: 'LilyGO-T-Dongle-S3-Firmware',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content:
-                        '# LilyGO-T-Dongle-S3-Firmware\nLilyGO T-Dongle-S3 firmware with board matrix, flash helper, smoke test, docs, and release validation.',
-                      size: 240,
-                    },
-                  ],
-                },
-                {
-                  name: 'MLBB-CounterDraft',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content:
-                        '# MLBB-CounterDraft\nMobile Legends draft helper with live sync, hero catalog hygiene, and scoring logic (Next.js, TypeScript).',
-                      size: 230,
-                    },
-                  ],
-                },
-                {
-                  name: 'USAS-VC-Evaluation-Automator',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content:
-                        '# USAS-VC-Evaluation-Automator\nLightweight JavaScript automation tool and userscript for the Course Teaching Evaluation Form on USAS VirtualCampus.',
-                      size: 250,
-                    },
-                  ],
-                },
-                {
-                  name: 'RE-App-UMC-Student-USAS',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content:
-                        '# RE-App-UMC-Student-USAS (Private Research)\nAndroid mobile application security review and high-level Smali static analysis. Sensitive details are kept private.',
-                      size: 210,
-                    },
-                  ],
-                },
-                {
-                  name: 'JomSubuh',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: jomSubuhReadme,
-                      size: 300,
-                    },
-                  ],
-                },
-                {
-                  name: 'Face-Recognition',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: faceRecognitionReadme,
-                      size: 300,
-                    },
-                  ],
-                },
-                {
-                  name: 'FloodAlert-ESP32',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: floodAlertReadme,
-                      size: 300,
-                    },
-                  ],
-                },
-                {
-                  name: 'Stealth-Theme-Opencode',
-                  type: 'dir',
-                  children: [
-                    {
-                      name: 'README.md',
-                      type: 'file',
-                      content: stealthThemeReadme,
-                      size: 280,
-                    },
-                  ],
-                },
-              ],
+              children: projectNodes,
             },
             {
               name: '.local',
@@ -962,10 +704,12 @@ export function readFile(absPath: string): string | null {
   return node.content ?? `${node.name}: binary file`;
 }
 
+const VFS_STORAGE_KEY = 'kali_vfs_v2';
+
 function persistVfsToStorage() {
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem('kali_vfs', JSON.stringify(fsTree));
+      localStorage.setItem(VFS_STORAGE_KEY, JSON.stringify(fsTree));
     } catch (e) {
       console.error('Failed to save VFS to localStorage', e);
     }
@@ -978,7 +722,7 @@ function hydrateVfsFromStorage() {
   }
 
   try {
-    const saved = localStorage.getItem('kali_vfs');
+    const saved = localStorage.getItem(VFS_STORAGE_KEY);
     if (!saved) {
       return;
     }
@@ -997,7 +741,7 @@ hydrateVfsFromStorage();
 export function resetVfs(): void {
   if (typeof window !== 'undefined') {
     try {
-      localStorage.removeItem('kali_vfs');
+      localStorage.removeItem(VFS_STORAGE_KEY);
       window.location.reload();
     } catch (e) {
       console.error('Failed to reset VFS', e);
