@@ -10,7 +10,7 @@
 ![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)
 
 <p align="center">
-  <img src="public/about/2.png" alt="Kali XFCE Portfolio preview" width="900">
+  <img src="docs/assets/preview.png" alt="Kali XFCE Portfolio preview" width="900">
 </p>
 
 <p align="center">
@@ -42,20 +42,17 @@ launcher, plus a minimal Portfolio Mode for quick reading.
 - Chrome-style in-app browser shell with history navigation
 - Command palette, keyboard shortcuts, and reduced-motion support
 - Portfolio sections for about, projects, experience, skills, and contact
-- Health endpoint with MongoDB status
 - Structured logging
 
 ## Tech stack
 
 | Layer      | Choice                                               |
 | ---------- | ---------------------------------------------------- |
-| Framework  | Next.js 16 (Pages Router, ISR)                       |
+| Framework  | Next.js 16 (Pages Router, static)                    |
 | Language   | TypeScript 5.4 (strict)                              |
 | UI         | React 18, styled-components 5                        |
-| State      | Redux 4, Redux Thunk, next-redux-wrapper             |
-| API        | Next.js API routes                                   |
-| Database   | MongoDB with Mongoose                                |
-| Testing    | Jest, Enzyme, React Test Utils                       |
+| State      | Redux 4, Redux Thunk                                 |
+| Testing    | Jest, Enzyme                                         |
 | Tooling    | ESLint, Prettier, Husky, lint-staged, Commitizen     |
 | Security   | npm audit gate, CodeQL, Dependabot, security headers |
 | Deployment | Vercel                                               |
@@ -64,14 +61,13 @@ launcher, plus a minimal Portfolio Mode for quick reading.
 
 - Node.js **20.9 or newer**
 - npm 10 or newer
-- MongoDB connection string for the health endpoint
 
 ## Getting started
 
 ```bash
 git clone https://github.com/zis3c/Kali-XFCE-Portfolio.git
 cd Kali-XFCE-Portfolio
-npm ci --legacy-peer-deps
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
@@ -138,22 +134,21 @@ boot menu.
 
 ## Architecture
 
-The Pages Router owns routing and API routes. Redux holds desktop state and the
-component folders render the simulated XFCE shell and Portfolio Mode.
+The Pages Router owns routing. Redux holds desktop state and the component
+folders render the simulated XFCE shell and Portfolio Mode.
 
-| Folder           | Responsibility                                 |
-| ---------------- | ---------------------------------------------- |
-| `pages/`         | Routing, server-side data fetching, API routes |
-| `components/`    | Desktop, apps, widgets, Portfolio Mode         |
-| `store/`         | Redux reducers and action creators             |
-| `utils/`         | Pure helpers, filesystem simulation, logging   |
-| `hooks/`         | React hooks for UI behaviour                   |
-| `design-system/` | Theme tokens and global CSS                    |
-| `test/`          | Test helpers and mock store                    |
-| `docs/`          | Testing and quality documentation              |
-| `e2e/`           | Playwright smoke spec, run manually            |
-| `.github/`       | CI, CodeQL, Dependabot, issue templates        |
-| `public/`        | Images, icons, wallpapers, manifest            |
+| Folder           | Responsibility                               |
+| ---------------- | -------------------------------------------- |
+| `pages/`         | Routing and static props                     |
+| `components/`    | Desktop, apps, widgets, Portfolio Mode       |
+| `store/`         | Redux reducers and action creators           |
+| `utils/`         | Pure helpers, filesystem simulation, logging |
+| `hooks/`         | React hooks for UI behaviour                 |
+| `design-system/` | Theme tokens and global CSS                  |
+| `test/`          | Test helpers and mock store                  |
+| `docs/`          | Testing docs and preview image               |
+| `.github/`       | CI, CodeQL, Dependabot, issue templates      |
+| `public/`        | Images, icons, wallpapers, manifest          |
 
 ## Project structure
 
@@ -164,15 +159,14 @@ Kali-XFCE-Portfolio/
 │   ├── PortfolioMode/       # Portfolio sections and modals
 │   └── icons/               # Inline SVG icon set
 ├── design-system/           # Theme tokens and global styles
-├── docs/                    # Testing and quality documentation
-├── e2e/                     # Playwright smoke spec (manual run)
+├── docs/                    # Testing docs and preview image
 ├── hooks/                   # Custom React hooks
-├── pages/                   # Next.js pages and API routes
+├── pages/                   # Next.js pages
 ├── public/                  # Images, icons, wallpapers, manifest
 ├── store/                   # Redux reducers and action creators
 ├── test/                    # Test utilities and page tests
 ├── types/                   # TypeScript types
-├── utils/                   # Virtual filesystem, logger, retry
+├── utils/                   # Virtual filesystem, logger, helpers
 ├── .github/                 # CI, CodeQL, Dependabot, issue templates
 ├── CODE_OF_CONDUCT.md       # Community standards
 ├── CONTRIBUTING.md          # Contribution guide
@@ -198,18 +192,13 @@ npm run audit
 npm run build
 ```
 
-The Jest suite covers API routes, Redux, utilities, hooks, and UI
-components. Coverage thresholds are enforced at 92% statements, 94% lines, 91%
-functions, and 82% branches. See `docs/TESTING.md` for the full test inventory.
-
-The `e2e/` folder contains a Playwright smoke spec. Playwright is not installed
-by default and the spec is not part of CI yet, so run it manually after installing
-Playwright.
+The Jest suite covers Redux, utilities, hooks, and UI components. Coverage
+thresholds are enforced at 92% statements, 94% lines, 91% functions, and 82%
+branches. See `docs/TESTING.md` for the full test inventory.
 
 ## Security
 
 - Security headers are configured in `next.config.js`.
-- Contact requests are validated, rate-limited, and checked for allowed origins.
 - `npm run audit` fails on unapproved high or critical production findings.
 - CodeQL and Dependabot run in GitHub Actions.
 - Do not report vulnerabilities in a public issue. Follow `SECURITY.md`.

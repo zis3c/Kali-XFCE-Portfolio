@@ -15,7 +15,7 @@ const About = (): JSX.Element => {
       <Styled.Header>
         <Styled.Figure>
           <Image
-            src="/assets/portfolio/skills/linux-original.svg"
+            src="/assets/portfolio/skills/linux-original.webp"
             height={100}
             width={100}
             style={{ objectFit: 'contain' }}

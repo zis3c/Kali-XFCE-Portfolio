@@ -3,7 +3,7 @@ import React, { FC } from 'react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
 import { useTypedSelector } from '../hooks/useTypedSelector';
-import { wrapper } from '../store';
+import { makeStore } from '../store';
 import { GlobalStyles } from '../design-system/globalStyle';
 import '../design-system/index.css';
 import Head from 'next/head';
@@ -49,11 +49,11 @@ const AppContent: FC<AppProps> = ({
 };
 
 const WrappedApp: FC<AppProps> = (props): JSX.Element => {
-  const { store, props: wrappedProps } = wrapper.useWrappedStore(props);
+  const store = React.useMemo(() => makeStore(), []);
 
   return (
     <Provider store={store}>
-      <AppContent {...wrappedProps} />
+      <AppContent {...props} />
     </Provider>
   );
 };

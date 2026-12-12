@@ -73,7 +73,6 @@ type TechItem = {
 };
 
 type FeaturedProject = {
-  id: string;
   name: string;
   year: string;
   icon: React.ReactNode;
@@ -95,7 +94,6 @@ type GithubRepoStat = {
 
 const featuredProjects: FeaturedProject[] = [
   {
-    id: '01',
     name: 'CloudSentinel (FYP)',
     year: '2026',
     icon: <FaShieldAlt />,
@@ -117,7 +115,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'Live Dashboard',
   },
   {
-    id: '02',
     name: 'RedLilyGO',
     year: '2026',
     icon: <FaMicrochip />,
@@ -135,7 +132,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/RedLilyGO',
   },
   {
-    id: '03',
     name: 'JanjiCare',
     year: '2026',
     icon: <FaHospital />,
@@ -154,7 +150,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/Clinic-Web-Appointment',
   },
   {
-    id: '04',
     name: 'Google-Form-Spammer',
     year: '2025',
     icon: <FaBolt />,
@@ -172,7 +167,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/Google-Form-Spammer',
   },
   {
-    id: '05',
     name: 'Codex-notifier-vscode',
     year: '2025',
     icon: <FaBell />,
@@ -191,7 +185,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'VS Code Marketplace',
   },
   {
-    id: '06',
     name: 'CTF-Pipeline',
     year: '2026',
     icon: <FaFlag />,
@@ -210,7 +203,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'Dot Zero CTFtime',
   },
   {
-    id: '07',
     name: 'Kali-XFCE-Portfolio',
     year: '2026',
     icon: <FaDesktop />,
@@ -230,7 +222,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'me.zis3c.dev',
   },
   {
-    id: '08',
     name: 'STEM-Telebot',
     year: '2026',
     icon: <SiTelegram />,
@@ -249,7 +240,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: '@stemusasbot',
   },
   {
-    id: '09',
     name: 'STEM-Web',
     year: '2026',
     icon: <FaGraduationCap />,
@@ -268,7 +258,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'stem.zis3c.dev',
   },
   {
-    id: '10',
     name: 'USAS-Assignment-Notifier',
     year: '2026',
     icon: <FaBell />,
@@ -287,7 +276,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: '@usas_duebot',
   },
   {
-    id: '11',
     name: 'USAS-Class-Timetable',
     year: '2026',
     icon: <FaCalendarAlt />,
@@ -305,7 +293,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'jadualkelas.zis3c.dev',
   },
   {
-    id: '12',
     name: 'LLM-API-Lab',
     year: '2025',
     icon: <SiOpenai />,
@@ -324,7 +311,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'Live Demo',
   },
   {
-    id: '13',
     name: 'LilyGO-T-Dongle-S3-Firmware',
     year: '2025',
     icon: <FaMicrochip />,
@@ -341,7 +327,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/LilyGO-T-Dongle-S3-Firmware',
   },
   {
-    id: '14',
     name: 'QRBot',
     year: '2025',
     icon: <FaQrcode />,
@@ -360,7 +345,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: '@PautQRBot',
   },
   {
-    id: '15',
     name: 'MLBB-CounterDraft',
     year: '2025',
     icon: <FaGamepad />,
@@ -377,7 +361,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/MLBB-CounterDraft',
   },
   {
-    id: '16',
     name: 'USAS-VC-Evaluation-Automator',
     year: '2025',
     icon: <FaCogs />,
@@ -393,7 +376,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/USAS-VC-Evaluation-Automator',
   },
   {
-    id: '17',
     name: 'basic-iot-cloud-setup',
     year: '2025',
     icon: <FaServer />,
@@ -415,7 +397,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/basic-iot-cloud-setup',
   },
   {
-    id: '18',
     name: 'USAS-Launcher',
     year: '2025',
     icon: <FaWifi />,
@@ -431,7 +412,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/USAS-Launcher',
   },
   {
-    id: '19',
     name: 'Tgreactsort',
     year: '2025',
     icon: <FaChartBar />,
@@ -449,7 +429,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/Tgreactsort',
   },
   {
-    id: '20',
     name: 'Polyglot-File',
     year: '2025',
     icon: <FaFileCode />,
@@ -466,7 +445,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/Polyglot-File',
   },
   {
-    id: '21',
     name: 'Compilation-and-RE-Process',
     year: '2025',
     icon: <FaMicrochip />,
@@ -483,7 +461,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/Compilation-and-RE-Process',
   },
   {
-    id: '22',
     name: 'CTF-Writeups',
     year: '2025',
     icon: <FaBookOpen />,
@@ -499,7 +476,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/CTF-Writeups',
   },
   {
-    id: '23',
     name: 'RE-App-UMC-Student-USAS',
     year: '2025',
     icon: <SiAndroid />,
@@ -516,7 +492,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/RE-App-UMC-Student-USAS',
   },
   {
-    id: '24',
     name: 'JomSubuh',
     year: '2026',
     icon: <FaMosque />,
@@ -537,7 +512,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'jomsubuh.tech',
   },
   {
-    id: '25',
     name: 'Face-Recognition',
     year: '2026',
     icon: <FaEye />,
@@ -560,7 +534,6 @@ const featuredProjects: FeaturedProject[] = [
     demoLabel: 'Live Demo',
   },
   {
-    id: '26',
     name: 'FloodAlert-ESP32',
     year: '2026',
     icon: <FaWater />,
@@ -579,7 +552,6 @@ const featuredProjects: FeaturedProject[] = [
     link: 'https://github.com/zis3c/FloodAlert-ESP32',
   },
   {
-    id: '27',
     name: 'Stealth-Theme-Opencode',
     year: '2026',
     icon: <FaMoon />,

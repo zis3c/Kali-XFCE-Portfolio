@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { AnyAction, applyMiddleware, createStore, Store } from 'redux';
 import thunk from 'redux-thunk';
 import { ThemeProvider } from 'styled-components';
-import { LocalRootState, rootReducer } from '../store/reducers';
+import { LocalRootState, reducer } from '../store/reducers';
 import { useSystemDesign } from '../design-system/useSystemDesign';
 import { mockReduxStore } from './mockReduxStore';
 
@@ -15,14 +15,8 @@ import { mockReduxStore } from './mockReduxStore';
  */
 export const storeFactory = (
   initialState: LocalRootState
-): Store<LocalRootState, AnyAction> => {
-  const middlewares = [thunk];
-  return createStore(
-    rootReducer,
-    initialState,
-    applyMiddleware(...middlewares)
-  );
-};
+): Store<LocalRootState, AnyAction> =>
+  createStore(reducer, initialState, applyMiddleware(thunk));
 
 /**
  * Create a wrapper for tested components  with imported reducers, middleware, initial state and styled-components theme props

@@ -1,14 +1,6 @@
 /**
  * Next.js configuration.
- *
- * Bundle analysis: set ANALYZE=true to generate a bundle report.
- *   e.g. ANALYZE=true npm run build
  */
-
-const withBundleAnalyzer =
-  process.env.ANALYZE === 'true'
-    ? require('@next/bundle-analyzer')({ enabled: true })
-    : (config) => config;
 
 const nextConfig = {
   env: {
@@ -45,4 +37,4 @@ const nextConfig = {
   compress: true,
 };
 
-module.exports = withBundleAnalyzer(nextConfig);
+module.exports = nextConfig;
