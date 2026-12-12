@@ -4,6 +4,7 @@ import { FiCpu, FiTerminal } from 'react-icons/fi';
 import {
   SiCplusplus,
   SiDigitalocean,
+  SiMicrosoftazure,
   SiDocker,
   SiDotnet,
   SiGithubactions,
@@ -245,6 +246,12 @@ const SkillsSection = (): JSX.Element => (
               <SiDigitalocean />
             </span>
             <span>DigitalOcean</span>
+          </Styled.ArsenalBadge>
+          <Styled.ArsenalBadge iconColor="#0078D4">
+            <span className="badge-icon">
+              <SiMicrosoftazure />
+            </span>
+            <span>Microsoft Azure</span>
           </Styled.ArsenalBadge>
           <Styled.ArsenalBadge iconColor="#2088FF">
             <span className="badge-icon">

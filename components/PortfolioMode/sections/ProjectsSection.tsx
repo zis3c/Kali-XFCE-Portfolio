@@ -54,8 +54,9 @@ const ProjectsSection = ({
         <Styled.SectionHeader style={{ marginBottom: 0 }}>
           <Styled.SectionTitle>Projects</Styled.SectionTitle>
           <Styled.SectionSubtitle>
-            A complete list of my 23 projects across security, web apps,
-            hardware, and bots. Star counts update live from GitHub.
+            A complete list of my {featuredProjects.length} projects across
+            security, web apps, hardware, and bots. Star counts update live from
+            GitHub.
           </Styled.SectionSubtitle>
         </Styled.SectionHeader>
         <Styled.DirectoryCountBadge>
