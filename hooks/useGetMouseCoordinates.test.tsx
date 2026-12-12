@@ -1,6 +1,6 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
+import { render } from '@testing-library/react';
 import { useGetMouseCoordinates } from './useGetMouseCoordinates';
 
 const Harness = () => {
@@ -10,20 +10,20 @@ const Harness = () => {
 
 describe('useGetMouseCoordinates', () => {
   it('tracks context menu clicks and removes the listener', () => {
-    const wrap = mount(<Harness />);
+    const { container, unmount } = render(<Harness />);
+    const node = container.querySelector('div') as HTMLDivElement;
 
-    expect(wrap.find('div').prop('data-x')).toBe(0);
+    expect(node.getAttribute('data-x')).toBe('0');
 
     act(() => {
       document.dispatchEvent(
         new MouseEvent('contextmenu', { clientX: 12, clientY: 34 })
       );
     });
-    wrap.update();
 
-    expect(wrap.find('div').prop('data-x')).toBe(12);
-    expect(wrap.find('div').prop('data-y')).toBe(34);
+    expect(node.getAttribute('data-x')).toBe('12');
+    expect(node.getAttribute('data-y')).toBe('34');
 
-    wrap.unmount();
+    unmount();
   });
 });

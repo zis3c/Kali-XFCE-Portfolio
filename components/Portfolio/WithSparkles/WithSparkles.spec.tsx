@@ -1,7 +1,6 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { renderWithProviders } from '../../../test/testUtils';
 import WithSparkles from './WithSparkles';
-import Sparkle from './Sparkle';
 
 describe('Portfolio WithSparkles', () => {
   beforeEach(() => {
@@ -19,14 +18,14 @@ describe('Portfolio WithSparkles', () => {
   });
 
   it('renders the wrapped children and initial sparkles', () => {
-    const wrap = mount(
+    const { container } = renderWithProviders(
       <WithSparkles color="#00ffaa">
         <strong>portfolio</strong>
       </WithSparkles>
     );
 
-    expect(wrap.text()).toBe('portfolio');
-    expect(wrap.find(Sparkle)).toHaveLength(3);
+    expect(container.textContent).toBe('portfolio');
+    expect(container.querySelectorAll('svg')).toHaveLength(3);
   });
 
   it('renders with reduced motion enabled', () => {
@@ -36,13 +35,13 @@ describe('Portfolio WithSparkles', () => {
       removeListener: jest.fn(),
     });
 
-    const wrap = mount(
+    const { container } = renderWithProviders(
       <WithSparkles color="#00ffaa">
         <strong>reduced</strong>
       </WithSparkles>
     );
 
-    expect(wrap.text()).toBe('reduced');
-    expect(wrap.find(Sparkle)).toHaveLength(3);
+    expect(container.textContent).toBe('reduced');
+    expect(container.querySelectorAll('svg')).toHaveLength(3);
   });
 });

@@ -1,36 +1,25 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { renderWithProviders } from '../../test/testUtils';
 import AppContextMenu from './AppContextMenu';
-import ContextMenuItem from '../ContextMenuItem/ContextMenuItem';
-
-/**
- * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
- */
 
 const setup = () => {
-  return mount(
-    withReduxAndStyledProviders(
-      <AppContextMenu
-        appName={'TOMATO'}
-        iconSrc={'icon.jpeg'}
-        willOpenWindowWith={null}
-      />
-    )
+  return renderWithProviders(
+    <AppContextMenu
+      appName={'TOMATO'}
+      iconSrc={'icon.jpeg'}
+      willOpenWindowWith={null}
+    />
   );
 };
 
 describe('AppContextMenu', () => {
-  const wrap = setup();
-
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+    expect(container).toBeInTheDocument();
   });
 
   it('should render the working context menu items', () => {
-    const menuItem = wrap.find(ContextMenuItem);
-    expect(menuItem.length).toBe(4);
+    const { container } = setup();
+    expect(container.querySelectorAll('li')).toHaveLength(4);
   });
 });

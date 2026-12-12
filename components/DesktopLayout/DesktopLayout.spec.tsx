@@ -1,37 +1,44 @@
-import { mount } from 'enzyme';
-import Head from 'next/head';
-
 import React from 'react';
+import { screen } from '@testing-library/react';
 import DesktopLayout from './DesktopLayout';
-import SystemTray from '../SystemTray/SystemTray';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { renderWithProviders } from '../../test/testUtils';
+
+jest.mock('next/head', () => ({
+  __esModule: true,
+  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
 describe('DesktopLayout wrapper component', () => {
-  const wrapper = mount(
-    withReduxAndStyledProviders(
+  const setup = () =>
+    renderWithProviders(
       <DesktopLayout title="Some Title" entranceAnimationDelay={777}>
         <h1>🍏Apples are nutritious🍏</h1>
       </DesktopLayout>
-    )
-  );
+    );
 
   it('should render with no errors', () => {
-    expect(wrapper);
-    expect(wrapper.length).toBe(1);
+    const { container } = setup();
+    expect(container.firstChild).not.toBeNull();
   });
 
   it('should render correct title', () => {
-    const head = wrapper.find(Head);
+    const { container } = setup();
+    const head = container.querySelector('title');
 
-    expect(head.length).toBe(1);
+    expect(head).not.toBeNull();
+    expect(head).toHaveTextContent('Some Title');
   });
   it('should render wrapped children', () => {
-    const children = wrapper.find('h1');
-    expect(children.length).toBe(1);
-    expect(children.text()).toBe('🍏Apples are nutritious🍏');
+    setup();
+    const children = screen.getByRole('heading', {
+      level: 1,
+      name: '🍏Apples are nutritious🍏',
+    });
+    expect(children).toBeInTheDocument();
   });
   it('should render System Tray', () => {
-    const navbar = wrapper.find(SystemTray);
-    expect(navbar.length).toBe(1);
+    setup();
+    const navbar = screen.getByTitle('Applications');
+    expect(navbar).toBeInTheDocument();
   });
 });

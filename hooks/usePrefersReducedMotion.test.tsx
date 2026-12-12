@@ -1,6 +1,6 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
+import { render } from '@testing-library/react';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 type MediaListener = (event: MediaQueryListEvent) => void;
@@ -34,36 +34,41 @@ describe('usePrefersReducedMotion', () => {
 
   it('detects that motion is allowed', () => {
     window.matchMedia = matchMediaMock(true);
-    const wrap = mount(<Harness />);
+    const { container } = render(<Harness />);
 
-    expect(wrap.find('div').first().prop('data-reduced')).toBe(false);
+    expect(container.querySelector('div')?.getAttribute('data-reduced')).toBe(
+      'false'
+    );
     expect(addListener).toHaveBeenCalledTimes(1);
   });
 
   it('detects that motion is reduced', () => {
     window.matchMedia = matchMediaMock(false);
-    const wrap = mount(<Harness />);
+    const { container } = render(<Harness />);
 
-    expect(wrap.find('div').first().prop('data-reduced')).toBe(true);
+    expect(container.querySelector('div')?.getAttribute('data-reduced')).toBe(
+      'true'
+    );
   });
 
   it('updates when the media query changes', () => {
     window.matchMedia = matchMediaMock(false);
-    const wrap = mount(<Harness />);
+    const { container } = render(<Harness />);
 
     act(() => {
       listeners[0]({ matches: true } as MediaQueryListEvent);
     });
-    wrap.update();
 
-    expect(wrap.find('div').first().prop('data-reduced')).toBe(false);
+    expect(container.querySelector('div')?.getAttribute('data-reduced')).toBe(
+      'false'
+    );
   });
 
   it('removes the listener on unmount', () => {
     window.matchMedia = matchMediaMock(false);
-    const wrap = mount(<Harness />);
+    const { unmount } = render(<Harness />);
 
-    wrap.unmount();
+    unmount();
 
     expect(removeListener).toHaveBeenCalledTimes(1);
   });

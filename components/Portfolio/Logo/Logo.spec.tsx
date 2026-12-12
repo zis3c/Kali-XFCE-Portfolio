@@ -1,30 +1,33 @@
-import { shallow } from 'enzyme';
 import React from 'react';
+import { renderWithProviders } from '../../../test/testUtils';
 import Logo from './Logo';
-import Link from 'next/link';
 
 /**
  * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
+ * @returns {RenderResult} Render result with the DOM container
  */
 const setup = () => {
-  return shallow(<Logo isExpanded={true} />);
+  return renderWithProviders(<Logo isExpanded={true} />);
 };
 
 describe('Logo', () => {
-  const wrap = setup();
-
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    let result: ReturnType<typeof setup>;
+    expect(() => {
+      result = setup();
+    }).not.toThrow();
+    expect(result!.container).not.toBeEmptyDOMElement();
   });
 
   it('should render all spans', () => {
-    const span = wrap.find('span');
-    expect(span.length).toBe(4);
+    const { container } = setup();
+    const spans = container.querySelectorAll('span');
+    expect(spans).toHaveLength(4);
   });
   it('should render router link', () => {
-    const link = wrap.find(Link);
-    expect(link.length).toBe(1);
+    const { container } = setup();
+    const link = container.querySelector('a');
+    expect(link).not.toBeNull();
+    expect(link).toHaveAttribute('href', '/portfolio');
   });
 });

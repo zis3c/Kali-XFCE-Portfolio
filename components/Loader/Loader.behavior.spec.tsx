@@ -1,7 +1,8 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
+import { render } from '@testing-library/react';
 import Loader from './Loader';
+import { queryStyledAll } from '../../test/testUtils';
 import * as Styled from './Loader.styles';
 
 describe('Loader behavior', () => {
@@ -17,7 +18,7 @@ describe('Loader behavior', () => {
   });
 
   it('streams the boot sequence over time', () => {
-    const wrap = mount(
+    const { container } = render(
       <Loader
         isOnScreen={true}
         loadingDuration={1400}
@@ -25,20 +26,21 @@ describe('Loader behavior', () => {
       />
     );
 
-    expect(wrap.find(Styled.BootLine)).toHaveLength(0);
+    expect(queryStyledAll(container, Styled.BootLine)).toHaveLength(0);
 
     act(() => {
       jest.advanceTimersByTime(200);
     });
-    wrap.update();
 
-    expect(wrap.find(Styled.BootLine).length).toBeGreaterThan(0);
-    expect(wrap.text()).toContain('Linux version');
+    expect(queryStyledAll(container, Styled.BootLine).length).toBeGreaterThan(
+      0
+    );
+    expect(container.textContent).toContain('Linux version');
   });
 
   it('calls onBootComplete when the duration elapses', () => {
     const onBootComplete = jest.fn();
-    mount(
+    render(
       <Loader
         isOnScreen={true}
         loadingDuration={1400}
@@ -55,7 +57,7 @@ describe('Loader behavior', () => {
 
   it('can be skipped with Enter', () => {
     const onBootComplete = jest.fn();
-    mount(
+    render(
       <Loader
         isOnScreen={true}
         loadingDuration={3000}
@@ -72,7 +74,7 @@ describe('Loader behavior', () => {
 
   it('can be skipped with a click', () => {
     const onBootComplete = jest.fn();
-    mount(
+    render(
       <Loader
         isOnScreen={true}
         loadingDuration={3000}
@@ -88,7 +90,7 @@ describe('Loader behavior', () => {
   });
 
   it('renders nothing when not on screen', () => {
-    const wrap = mount(
+    const { container } = render(
       <Loader
         isOnScreen={false}
         loadingDuration={3000}
@@ -96,6 +98,6 @@ describe('Loader behavior', () => {
       />
     );
 
-    expect(wrap.html()).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 });

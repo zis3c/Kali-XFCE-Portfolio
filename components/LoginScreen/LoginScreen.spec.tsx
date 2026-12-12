@@ -1,6 +1,6 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
+import { fireEvent, render } from '@testing-library/react';
 import LoginScreen from './LoginScreen';
 
 describe('LoginScreen', () => {
@@ -15,52 +15,55 @@ describe('LoginScreen', () => {
   });
 
   it('renders nothing when hidden', () => {
-    const wrap = mount(
+    const { container } = render(
       <LoginScreen isVisible={false} onLoginComplete={jest.fn()} />
     );
 
-    expect(wrap.html()).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('renders the login prompt for the demo user', () => {
-    const wrap = mount(
+    const { container } = render(
       <LoginScreen isVisible={true} onLoginComplete={jest.fn()} />
     );
 
-    expect(wrap.text()).toContain('zis3c');
-    expect(wrap.find('input[type="password"]').length).toBe(1);
+    expect(container.textContent).toContain('zis3c');
+    expect(container.querySelectorAll('input[type="password"]')).toHaveLength(
+      1
+    );
   });
 
   it('rejects an incorrect password', () => {
-    const wrap = mount(
+    const { container } = render(
       <LoginScreen isVisible={true} onLoginComplete={jest.fn()} />
     );
 
-    wrap
-      .find('input')
-      .simulate('change', { target: { value: 'wrong-password' } });
-    wrap.find('form').simulate('submit', { preventDefault: jest.fn() });
+    fireEvent.change(container.querySelector('input') as HTMLInputElement, {
+      target: { value: 'wrong-password' },
+    });
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
 
-    expect(wrap.text()).toContain('Authentication failed');
+    expect(container.textContent).toContain('Authentication failed');
   });
 
   it('completes the login sequence with the demo password', () => {
     jest.useFakeTimers();
     const onLoginComplete = jest.fn();
-    const wrap = mount(
+    const { container } = render(
       <LoginScreen isVisible={true} onLoginComplete={onLoginComplete} />
     );
 
-    wrap.find('input').simulate('change', { target: { value: '1234' } });
-    wrap.find('form').simulate('submit', { preventDefault: jest.fn() });
+    fireEvent.change(container.querySelector('input') as HTMLInputElement, {
+      target: { value: '1234' },
+    });
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
 
-    expect(wrap.text()).toContain('Authenticating');
+    expect(container.textContent).toContain('Authenticating');
 
     act(() => {
       jest.advanceTimersByTime(700);
     });
-    wrap.update();
-    expect(wrap.text()).toContain('Starting Xfce session');
+    expect(container.textContent).toContain('Starting Xfce session');
 
     act(() => {
       jest.advanceTimersByTime(900);
@@ -71,15 +74,16 @@ describe('LoginScreen', () => {
   });
 
   it('clears the error as soon as the user types again', () => {
-    const wrap = mount(
+    const { container } = render(
       <LoginScreen isVisible={true} onLoginComplete={jest.fn()} />
     );
 
-    wrap.find('input').simulate('change', { target: { value: 'wrong' } });
-    wrap.find('form').simulate('submit', { preventDefault: jest.fn() });
-    expect(wrap.text()).toContain('Authentication failed');
+    const input = container.querySelector('input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'wrong' } });
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    expect(container.textContent).toContain('Authentication failed');
 
-    wrap.find('input').simulate('change', { target: { value: '1' } });
-    expect(wrap.text()).not.toContain('Authentication failed');
+    fireEvent.change(input, { target: { value: '1' } });
+    expect(container.textContent).not.toContain('Authentication failed');
   });
 });

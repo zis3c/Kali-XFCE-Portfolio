@@ -1,6 +1,10 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { fireEvent } from '@testing-library/react';
+import {
+  renderWithProviders,
+  queryStyled,
+  queryStyledAll,
+} from '../../test/testUtils';
 import CommandPalette from './CommandPalette';
 import * as Styled from './PortfolioMode.styles';
 
@@ -11,44 +15,45 @@ const actions = [
 
 const setup = (isOpen = true) => {
   const onClose = jest.fn();
-  const wrap = mount(
-    withReduxAndStyledProviders(
-      <CommandPalette
-        isOpen={isOpen}
-        actions={actions}
-        paletteIndex={1}
-        onClose={onClose}
-      />
-    )
+  const { container } = renderWithProviders(
+    <CommandPalette
+      isOpen={isOpen}
+      actions={actions}
+      paletteIndex={1}
+      onClose={onClose}
+    />
   );
-  return { wrap, onClose };
+  return { container, onClose };
 };
 
 describe('CommandPalette', () => {
   it('renders nothing when closed', () => {
-    const { wrap } = setup(false);
-    expect(wrap.isEmptyRender()).toBe(true);
+    const { container } = setup(false);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('runs the selected action and closes', () => {
-    const { wrap, onClose } = setup();
+    const { container, onClose } = setup();
 
-    expect(wrap.find(Styled.PaletteItem)).toHaveLength(actions.length);
-    expect(wrap.find(Styled.PaletteItem).at(1).prop('isActive')).toBe(true);
+    const items = queryStyledAll(container, Styled.PaletteItem);
+    expect(items).toHaveLength(actions.length);
+    expect(items[1].className).not.toBe(items[0].className);
 
-    wrap.find(Styled.PaletteItem).at(0).simulate('click');
+    fireEvent.click(items[0] as HTMLElement);
 
     expect(actions[0].run).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('closes from the overlay and keeps the panel click contained', () => {
-    const { wrap, onClose } = setup();
+    const { container, onClose } = setup();
 
-    wrap.find(Styled.PalettePanel).simulate('click');
+    fireEvent.click(queryStyled(container, Styled.PalettePanel) as HTMLElement);
     expect(onClose).not.toHaveBeenCalled();
 
-    wrap.find(Styled.PaletteOverlay).simulate('click');
+    fireEvent.click(
+      queryStyled(container, Styled.PaletteOverlay) as HTMLElement
+    );
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

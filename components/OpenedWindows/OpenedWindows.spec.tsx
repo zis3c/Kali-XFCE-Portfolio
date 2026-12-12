@@ -1,27 +1,30 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import {
+  queryStyled,
+  queryStyledAll,
+  renderWithProviders,
+} from '../../test/testUtils';
 import OpenedWindows from './OpenedWindows';
-import Window from '../Window/Window';
+import * as Styled from './OpenedWindows.styles';
+import * as WindowStyled from '../Window/Window.styles';
 
 /**
  * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
+ *@returns {RenderResult} - RTL render result
  */
 const setup = () => {
-  return mount(withReduxAndStyledProviders(<OpenedWindows />));
+  return renderWithProviders(<OpenedWindows />);
 };
 
 describe('OpenedWindows', () => {
-  const wrap = setup();
-
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+    expect(container.firstChild).not.toBeNull();
+    expect(queryStyled(container, Styled.Container)).toBeInTheDocument();
   });
 
   it('should render no windows for initial state', () => {
-    const window = wrap.find(Window);
-    expect(window.length).toBe(0);
+    const { container } = setup();
+    expect(queryStyledAll(container, WindowStyled.Container)).toHaveLength(0);
   });
 });

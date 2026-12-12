@@ -1,6 +1,6 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { fireEvent, screen } from '@testing-library/react';
+import { queryStyledAll, renderWithProviders } from '../../test/testUtils';
 import BootChooser from './BootChooser';
 import * as Styled from './BootChooser.styles';
 
@@ -16,22 +16,24 @@ describe('BootChooser', () => {
       onLaunchKali: jest.fn(),
       ...overrides,
     };
-    const wrap = mount(withReduxAndStyledProviders(<BootChooser {...props} />));
-    return { wrap, props };
+    const { container } = renderWithProviders(<BootChooser {...props} />);
+    return { container, props };
   };
 
   it('renders both boot targets and the boot hint', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    expect(wrap.text()).toContain('Portfolio Mode (default)');
-    expect(wrap.text()).toContain('Kali Linux XFCE Mode');
-    expect(wrap.text()).toContain('Use up/down and Enter to choose.');
+    expect(container.textContent).toContain('Portfolio Mode (default)');
+    expect(container.textContent).toContain('Kali Linux XFCE Mode');
+    expect(container.textContent).toContain('Use up/down and Enter to choose.');
   });
 
   it('launches portfolio mode when the first target is clicked', () => {
-    const { wrap, props } = setup();
+    const { props } = setup();
 
-    wrap.find(Styled.Button).at(0).simulate('click');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Portfolio Mode (default)' })
+    );
 
     expect(props.onSelectBootIndex).toHaveBeenCalledWith(0);
     expect(props.onLaunchPortfolio).toHaveBeenCalledTimes(1);
@@ -39,9 +41,11 @@ describe('BootChooser', () => {
   });
 
   it('launches Kali mode when the second target is clicked', () => {
-    const { wrap, props } = setup();
+    const { props } = setup();
 
-    wrap.find(Styled.Button).at(1).simulate('click');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Kali Linux XFCE Mode' })
+    );
 
     expect(props.onSelectBootIndex).toHaveBeenCalledWith(1);
     expect(props.onLaunchKali).toHaveBeenCalledTimes(1);
@@ -49,9 +53,12 @@ describe('BootChooser', () => {
   });
 
   it('highlights the selected boot target', () => {
-    const { wrap } = setup({ selectedBootIndex: 1 });
+    const { container } = setup({ selectedBootIndex: 1 });
+    const { container: baseline } = setup({ selectedBootIndex: 0 });
+    const buttons = queryStyledAll(container, Styled.Button);
+    const baselineButtons = queryStyledAll(baseline, Styled.Button);
 
-    expect(wrap.find(Styled.Button).at(1).prop('isActive')).toBe(true);
-    expect(wrap.find(Styled.Button).at(0).prop('isActive')).toBe(false);
+    expect(buttons[1].className).toBe(baselineButtons[0].className);
+    expect(buttons[0].className).toBe(baselineButtons[1].className);
   });
 });

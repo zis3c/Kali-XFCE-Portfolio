@@ -1,5 +1,5 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import ErrorBoundary from './ErrorBoundary';
 
 describe('ErrorBoundary recovery', () => {
@@ -23,18 +23,17 @@ describe('ErrorBoundary recovery', () => {
   });
 
   it('recovers after Try again when the child stops throwing', () => {
-    const wrap = mount(
+    const { container } = render(
       <ErrorBoundary>
         <Recoverable />
       </ErrorBoundary>
     );
 
-    expect(wrap.text()).toContain('Something went wrong');
+    expect(container.textContent).toContain('Something went wrong');
 
     shouldThrow = false;
-    wrap.find('button').simulate('click');
-    wrap.update();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(wrap.text()).toContain('recovered');
+    expect(container.textContent).toContain('recovered');
   });
 });

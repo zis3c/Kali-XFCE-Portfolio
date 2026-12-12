@@ -1,5 +1,5 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { render, screen } from '@testing-library/react';
 import ErrorBoundary from './ErrorBoundary';
 
 const Bomb = ({ shouldThrow }: { shouldThrow: boolean }): JSX.Element => {
@@ -21,34 +21,34 @@ describe('ErrorBoundary', () => {
   });
 
   it('renders children when there is no error', () => {
-    const wrap = mount(
+    const { container } = render(
       <ErrorBoundary>
         <Bomb shouldThrow={false} />
       </ErrorBoundary>
     );
 
-    expect(wrap.text()).toContain('safe content');
+    expect(container.textContent).toContain('safe content');
   });
 
   it('renders the default fallback when a child throws', () => {
-    const wrap = mount(
+    const { container } = render(
       <ErrorBoundary>
         <Bomb shouldThrow={true} />
       </ErrorBoundary>
     );
 
-    expect(wrap.text()).toContain('Something went wrong');
-    expect(wrap.text()).toContain('kaboom');
-    expect(wrap.find('button').text()).toBe('Try again');
+    expect(container.textContent).toContain('Something went wrong');
+    expect(container.textContent).toContain('kaboom');
+    expect(screen.getByRole('button').textContent).toBe('Try again');
   });
 
   it('renders a custom fallback when provided', () => {
-    const wrap = mount(
+    const { container } = render(
       <ErrorBoundary fallback={<div>custom fallback</div>}>
         <Bomb shouldThrow={true} />
       </ErrorBoundary>
     );
 
-    expect(wrap.text()).toContain('custom fallback');
+    expect(container.textContent).toContain('custom fallback');
   });
 });

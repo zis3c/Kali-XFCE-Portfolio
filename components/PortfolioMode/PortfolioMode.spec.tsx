@@ -1,117 +1,125 @@
-import { mount } from 'enzyme';
-import React from 'react';
-import { act } from 'react';
+import React, { act } from 'react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import {
+  renderWithProviders,
+  queryStyled,
+  queryStyledAll,
+} from '../../test/testUtils';
 import PortfolioMode from './PortfolioMode';
 import * as Styled from './PortfolioMode.styles';
 
 describe('PortfolioMode', () => {
   const originalOpen = window.open;
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
 
   beforeEach(() => {
     jest.useFakeTimers();
     window.open = jest.fn();
+    Element.prototype.scrollIntoView = jest.fn();
   });
 
   afterEach(() => {
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
     window.open = originalOpen;
+    Element.prototype.scrollIntoView = originalScrollIntoView;
   });
 
   it('renders all featured projects by default', () => {
-    const wrap = mount(<PortfolioMode onBackToChooser={jest.fn()} />);
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={jest.fn()} />
+    );
 
-    expect(wrap.find(Styled.ProjectCard)).toHaveLength(27);
-    expect(wrap.text()).toContain('CloudSentinel');
+    expect(queryStyledAll(container, Styled.ProjectCard)).toHaveLength(27);
+    expect(container.textContent).toContain('CloudSentinel');
   });
 
   it('filters projects by tag', () => {
-    const wrap = mount(<PortfolioMode onBackToChooser={jest.fn()} />);
-    const securityChip = wrap
-      .find(Styled.FilterChip)
-      .filterWhere((node) => node.text() === 'Security');
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={jest.fn()} />
+    );
+    const filterTabs = screen.getByRole('tablist', { name: 'Filter projects' });
+    fireEvent.click(
+      within(filterTabs).getByRole('button', { name: 'Security' })
+    );
 
-    securityChip.simulate('click');
-
-    const cards = wrap.find(Styled.ProjectCard);
+    const cards = queryStyledAll(container, Styled.ProjectCard);
     expect(cards.length).toBeGreaterThan(0);
     expect(cards.length).toBeLessThan(23);
   });
 
   it('toggles between terminal and paper themes', () => {
-    const wrap = mount(<PortfolioMode onBackToChooser={jest.fn()} />);
-    const toggle = wrap.find(Styled.ThemeToggle);
-
-    expect(toggle.prop('aria-label')).toContain('paper');
-    toggle.simulate('click');
-    expect(wrap.find(Styled.ThemeToggle).prop('aria-label')).toContain(
-      'terminal'
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={jest.fn()} />
     );
+    const toggle = queryStyled(container, Styled.ThemeToggle) as HTMLElement;
+
+    expect(toggle.getAttribute('aria-label')).toContain('paper');
+    fireEvent.click(toggle);
+    expect(
+      queryStyled(container, Styled.ThemeToggle)?.getAttribute('aria-label')
+    ).toContain('terminal');
   });
 
   it('returns to the boot chooser after confirmation', () => {
     const onBackToChooser = jest.fn();
-    const wrap = mount(<PortfolioMode onBackToChooser={onBackToChooser} />);
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={onBackToChooser} />
+    );
 
-    wrap.find(Styled.BackButton).simulate('click');
-    wrap.update();
+    fireEvent.click(queryStyled(container, Styled.BackButton) as HTMLElement);
 
-    expect(wrap.find('[role="dialog"]').hostNodes()).toHaveLength(1);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-    wrap
-      .find('button')
-      .filterWhere((node) => node.text().includes('Return to Boot Menu'))
-      .simulate('click');
+    fireEvent.click(
+      screen.getByRole('button', { name: /return to boot menu/i })
+    );
 
     expect(onBackToChooser).toHaveBeenCalledTimes(1);
   });
 
   it('cancels the exit confirmation', () => {
     const onBackToChooser = jest.fn();
-    const wrap = mount(<PortfolioMode onBackToChooser={onBackToChooser} />);
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={onBackToChooser} />
+    );
 
-    wrap.find(Styled.BackButton).simulate('click');
-    wrap.update();
-    wrap
-      .find('button')
-      .filterWhere((node) => node.text() === 'Cancel')
-      .simulate('click');
-    wrap.update();
+    fireEvent.click(queryStyled(container, Styled.BackButton) as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(onBackToChooser).not.toHaveBeenCalled();
-    expect(wrap.find('[role="dialog"]').hostNodes()).toHaveLength(0);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('opens and closes the command palette with the keyboard', () => {
-    const wrap = mount(<PortfolioMode onBackToChooser={jest.fn()} />);
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={jest.fn()} />
+    );
 
-    act(() => {
-      window.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })
-      );
-    });
-    wrap.update();
-    expect(wrap.find(Styled.PaletteOverlay)).toHaveLength(1);
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(queryStyled(container, Styled.PaletteOverlay)).not.toBeNull();
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    });
-    wrap.update();
-    expect(wrap.find(Styled.PaletteOverlay)).toHaveLength(0);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(queryStyled(container, Styled.PaletteOverlay)).toBeNull();
   });
 
   it('navigates project focus with arrow keys and opens the focused repo', () => {
-    const wrap = mount(<PortfolioMode onBackToChooser={jest.fn()} />);
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={jest.fn()} />
+    );
+    const initialClasses = queryStyledAll(container, Styled.ProjectCard).map(
+      (card) => card.className
+    );
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    });
-    wrap.update();
-    expect(wrap.find(Styled.ProjectCard).at(1).prop('isFocused')).toBe(true);
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    });
+    const classesAfter = queryStyledAll(container, Styled.ProjectCard).map(
+      (card) => card.className
+    );
+    expect(classesAfter[1]).toBe(initialClasses[0]);
+    expect(classesAfter[1]).not.toBe(initialClasses[1]);
+
+    fireEvent.keyDown(window, { key: 'Enter' });
 
     expect(window.open).toHaveBeenCalledWith(
       'https://github.com/zis3c/RedLilyGO',
@@ -121,25 +129,15 @@ describe('PortfolioMode', () => {
   });
 
   it('runs the selected palette action on Enter', () => {
-    mount(<PortfolioMode onBackToChooser={jest.fn()} />);
+    renderWithProviders(<PortfolioMode onBackToChooser={jest.fn()} />);
 
-    act(() => {
-      window.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })
-      );
-    });
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
 
     for (let i = 0; i < 3; i += 1) {
-      act(() => {
-        window.dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'ArrowDown' })
-        );
-      });
+      fireEvent.keyDown(window, { key: 'ArrowDown' });
     }
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    });
+    fireEvent.keyDown(window, { key: 'Enter' });
 
     expect(window.open).toHaveBeenCalledWith(
       'https://github.com/zis3c',
@@ -157,7 +155,9 @@ describe('PortfolioMode', () => {
       ],
     });
 
-    const wrap = mount(<PortfolioMode onBackToChooser={jest.fn()} />);
+    const { container } = renderWithProviders(
+      <PortfolioMode onBackToChooser={jest.fn()} />
+    );
 
     await act(async () => {
       await Promise.resolve();
@@ -165,13 +165,13 @@ describe('PortfolioMode', () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    wrap.update();
 
     expect(window.fetch).toHaveBeenCalledWith(
       'https://api.github.com/users/zis3c/repos?per_page=100'
     );
-    expect(wrap.find(Styled.ProjectCard).at(1).text()).toContain('12');
-    expect(wrap.find(Styled.ProjectCard).at(1).text()).toContain('3');
+    const secondCard = queryStyledAll(container, Styled.ProjectCard)[1];
+    expect(secondCard.textContent).toContain('12');
+    expect(secondCard.textContent).toContain('3');
 
     window.fetch = originalFetch;
   });

@@ -1,6 +1,5 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
+import { act, render } from '@testing-library/react';
 import NotificationDaemon from './NotificationDaemon';
 import { notifyDesktop } from '../../utils/notifications';
 
@@ -17,22 +16,20 @@ describe('NotificationDaemon behavior', () => {
   });
 
   it('renders a toast for desktop notifications and removes it', () => {
-    const wrap = mount(<NotificationDaemon />);
-    expect(wrap.html()).toBeNull();
+    const { container } = render(<NotificationDaemon />);
+    expect(container).toBeEmptyDOMElement();
 
     act(() => {
       notifyDesktop({ title: 'Thunar', message: 'Folder created' });
     });
-    wrap.update();
 
-    expect(wrap.text()).toContain('Thunar');
-    expect(wrap.text()).toContain('Folder created');
+    expect(container.textContent).toContain('Thunar');
+    expect(container.textContent).toContain('Folder created');
 
     act(() => {
       jest.advanceTimersByTime(3200);
     });
-    wrap.update();
 
-    expect(wrap.html()).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 });

@@ -1,8 +1,8 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
-import { storeFactory } from '../../test/testUtils';
+import { queryStyledAll, storeFactory } from '../../test/testUtils';
 import { mockReduxStore } from '../../test/mockReduxStore';
 import { useSystemDesign } from '../../design-system/useSystemDesign';
 import { SESSION_ACTION_EVENT } from '../../utils/session-actions';
@@ -13,61 +13,55 @@ const { darkTheme } = useSystemDesign();
 
 const setup = () => {
   const store = storeFactory(mockReduxStore);
-  const wrap = mount(
+  const { container } = render(
     <ThemeProvider theme={darkTheme}>
       <Provider store={store}>
         <AppCenter />
       </Provider>
     </ThemeProvider>
   );
-  return { wrap, store };
+  return { container, store };
 };
+
+const getSearchInput = (): HTMLElement =>
+  screen.getByPlaceholderText('Search...');
 
 describe('AppCenter behavior', () => {
   it('shows the favorite apps by default', () => {
-    const { wrap } = setup();
-    expect(wrap.find(Styled.AppItem)).toHaveLength(6);
+    const { container } = setup();
+    expect(queryStyledAll(container, Styled.AppItem)).toHaveLength(6);
   });
 
   it('filters apps by category', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    wrap
-      .find(Styled.CategoryItem)
-      .filterWhere((n) => n.text().includes('Development'))
-      .simulate('click');
+    fireEvent.click(screen.getByRole('button', { name: 'Development' }));
 
-    expect(wrap.find(Styled.AppItem)).toHaveLength(3);
+    expect(queryStyledAll(container, Styled.AppItem)).toHaveLength(3);
   });
 
   it('filters apps by search term', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    wrap
-      .find(Styled.SearchInput)
-      .simulate('change', { target: { value: 'chrome' } });
+    fireEvent.change(getSearchInput(), { target: { value: 'chrome' } });
 
-    expect(wrap.find(Styled.AppItem)).toHaveLength(1);
-    expect(wrap.text()).toContain('Google Chrome');
+    expect(queryStyledAll(container, Styled.AppItem)).toHaveLength(1);
+    expect(container.textContent).toContain('Google Chrome');
   });
 
   it('shows an empty state when nothing matches', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    wrap
-      .find(Styled.SearchInput)
-      .simulate('change', { target: { value: 'zzzz' } });
+    fireEvent.change(getSearchInput(), { target: { value: 'zzzz' } });
 
-    expect(wrap.text()).toContain('No applications found');
+    expect(container.textContent).toContain('No applications found');
   });
 
   it('opens the selected app with Enter', () => {
-    const { wrap, store } = setup();
+    const { store } = setup();
 
-    wrap
-      .find(Styled.SearchInput)
-      .simulate('change', { target: { value: 'terminal' } })
-      .simulate('keydown', { key: 'Enter', preventDefault: jest.fn() });
+    fireEvent.change(getSearchInput(), { target: { value: 'terminal' } });
+    fireEvent.keyDown(getSearchInput(), { key: 'Enter' });
 
     expect(store.getState().windows.openedWindows).toHaveLength(1);
     expect(store.getState().windows.openedWindows[0].windowName).toContain(
@@ -76,25 +70,27 @@ describe('AppCenter behavior', () => {
   });
 
   it('moves the active app with arrow keys', () => {
-    const { wrap } = setup();
-    const search = wrap.find(Styled.SearchInput);
+    const { container } = setup();
+    const items = queryStyledAll(container, Styled.AppItem);
+    const activeClassName = items[0].className;
 
-    search.simulate('keydown', { key: 'ArrowDown', preventDefault: jest.fn() });
-    expect(wrap.find(Styled.AppItem).at(1).prop('isActive')).toBe(true);
+    fireEvent.keyDown(getSearchInput(), { key: 'ArrowDown' });
+    expect(queryStyledAll(container, Styled.AppItem)[1].className).toBe(
+      activeClassName
+    );
 
-    search.simulate('keydown', { key: 'ArrowUp', preventDefault: jest.fn() });
-    expect(wrap.find(Styled.AppItem).at(0).prop('isActive')).toBe(true);
+    fireEvent.keyDown(getSearchInput(), { key: 'ArrowUp' });
+    expect(queryStyledAll(container, Styled.AppItem)[0].className).toBe(
+      activeClassName
+    );
   });
 
   it('dispatches the logout session action from the footer', () => {
-    const { wrap } = setup();
+    setup();
     const listener = jest.fn();
     window.addEventListener(SESSION_ACTION_EVENT, listener);
 
-    wrap
-      .find(Styled.FooterButton)
-      .filterWhere((n) => n.text() === 'Log Out')
-      .simulate('click');
+    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
 
     expect(listener).toHaveBeenCalledTimes(1);
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toBe('logout');
@@ -103,14 +99,11 @@ describe('AppCenter behavior', () => {
   });
 
   it('dispatches the restart session action from the footer', () => {
-    const { wrap } = setup();
+    setup();
     const listener = jest.fn();
     window.addEventListener(SESSION_ACTION_EVENT, listener);
 
-    wrap
-      .find(Styled.FooterButton)
-      .filterWhere((n) => n.text() === 'Restart')
-      .simulate('click');
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
 
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toBe('restart');
 

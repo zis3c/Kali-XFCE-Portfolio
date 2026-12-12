@@ -1,14 +1,11 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
-import Image from 'next/image';
+import { fireEvent, render } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
-import { storeFactory } from '../../test/testUtils';
+import { queryStyled, storeFactory } from '../../test/testUtils';
 import { mockReduxStore } from '../../test/mockReduxStore';
 import { useSystemDesign } from '../../design-system/useSystemDesign';
 import DesktopButton from './DesktopButton';
-import AppContextMenu from '../AppContextMenu/AppContextMenu';
 import * as Styled from './DesktopButton.styles';
 
 const { darkTheme } = useSystemDesign();
@@ -24,7 +21,7 @@ const KaliIds = [
   'KALI_TEXTFILE',
 ];
 
-const render = (
+const renderButton = (
   overrides: Partial<React.ComponentProps<typeof DesktopButton>> = {}
 ) => {
   const store = storeFactory(mockReduxStore);
@@ -37,55 +34,57 @@ const render = (
     action: null,
     ...overrides,
   };
-  const wrap = mount(
+  const result = render(
     <ThemeProvider theme={darkTheme}>
       <Provider store={store}>
         <DesktopButton {...props} />
       </Provider>
     </ThemeProvider>
   );
-  return { wrap, store };
+  return { ...result, store };
 };
+
+const getButton = (container: HTMLElement) =>
+  queryStyled(container, Styled.ButtonContainer) as Element;
 
 describe('DesktopButton coverage', () => {
   it.each(KaliIds)('renders the %s icon', (iconSrc) => {
-    const { wrap } = render({ iconSrc });
-    expect(wrap.find('svg').length).toBeGreaterThan(0);
+    const { container } = renderButton({ iconSrc });
+    expect(container.querySelectorAll('svg').length).toBeGreaterThan(0);
   });
 
   it('renders image icons for unknown sources', () => {
-    const { wrap } = render({ iconSrc: '/assets/icons/custom.png' });
+    const { container } = renderButton({
+      iconSrc: '/assets/icons/custom.png',
+    });
 
-    expect(wrap.find(Image)).toHaveLength(1);
+    const images = container.querySelectorAll('img');
+    expect(images).toHaveLength(1);
+    expect(images[0].getAttribute('src')).toContain(
+      encodeURIComponent('/assets/icons/custom.png')
+    );
   });
 
   it('opens and closes the context menu', () => {
-    const { wrap } = render();
+    const { container } = renderButton();
 
-    wrap.find(Styled.ButtonContainer).simulate('contextmenu', {
-      preventDefault: jest.fn(),
-      stopPropagation: jest.fn(),
-    });
-    wrap.update();
-    expect(wrap.find(AppContextMenu)).toHaveLength(1);
+    fireEvent.contextMenu(getButton(container));
+    expect(container.textContent).toContain('Move to Trash');
 
-    act(() => {
-      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-    wrap.update();
+    fireEvent.click(document.body);
 
-    expect(wrap.find(AppContextMenu)).toHaveLength(0);
+    expect(container.textContent).not.toContain('Move to Trash');
   });
 
   it('detects FileManager components by name', () => {
     const FileManagerStub = () => null;
     Object.defineProperty(FileManagerStub, 'name', { value: 'FileManager' });
-    const { wrap, store } = render({
+    const { container, store } = renderButton({
       iconSrc: '/assets/icons/custom.png',
       willOpenWindowWith: <FileManagerStub />,
     });
 
-    wrap.find(Styled.ButtonContainer).simulate('dblclick');
+    fireEvent.doubleClick(getButton(container));
 
     expect(store.getState().windows.openedWindows[0].windowName).toBe(
       'File Manager'
@@ -93,9 +92,9 @@ describe('DesktopButton coverage', () => {
   });
 
   it('opens a window on double click', () => {
-    const { wrap, store } = render();
+    const { container, store } = renderButton();
 
-    wrap.find(Styled.ButtonContainer).simulate('dblclick');
+    fireEvent.doubleClick(getButton(container));
 
     expect(store.getState().windows.openedWindows).toHaveLength(1);
   });

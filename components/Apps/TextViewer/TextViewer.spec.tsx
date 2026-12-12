@@ -1,102 +1,93 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
-import { withReduxAndStyledProviders } from '../../../test/testUtils';
+import { act, fireEvent, screen } from '@testing-library/react';
+import {
+  queryStyled,
+  queryStyledAll,
+  renderWithProviders,
+} from '../../../test/testUtils';
 import TextViewer from './TextViewer';
 import * as Styled from './TextViewer.styles';
 
 const setup = (
   overrides: Partial<React.ComponentProps<typeof TextViewer>> = {}
-) =>
-  mount(
-    withReduxAndStyledProviders(
-      <TextViewer content={'alpha\nbeta'} filename="notes.txt" {...overrides} />
-    )
+) => {
+  const result = renderWithProviders(
+    <TextViewer content={'alpha\nbeta'} filename="notes.txt" {...overrides} />
   );
+  const editor = (): HTMLTextAreaElement =>
+    queryStyled(result.container, Styled.TextEditor) as HTMLTextAreaElement;
+  const searchInputs = (): HTMLInputElement[] =>
+    queryStyledAll(result.container, Styled.SearchInput) as HTMLInputElement[];
+  return { ...result, editor, searchInputs };
+};
 
 describe('TextViewer', () => {
   it('renders the file contents and line count', () => {
-    const wrap = setup();
+    const { container, editor } = setup();
 
-    expect(wrap.find(Styled.TextEditor).prop('value')).toBe('alpha\nbeta');
-    expect(wrap.text()).toContain('notes.txt - 2 lines');
+    expect(editor().value).toBe('alpha\nbeta');
+    expect(container.textContent).toContain('notes.txt - 2 lines');
   });
 
   it('saves the edited content to the virtual filesystem', () => {
-    const wrap = setup({ filepath: '/home/zis3c/about.txt' });
+    const { container, editor } = setup({
+      filepath: '/home/zis3c/about.txt',
+    });
 
-    wrap
-      .find(Styled.TextEditor)
-      .simulate('change', { target: { value: 'updated' } });
-    wrap
-      .find(Styled.ToolButton)
-      .filterWhere((n) => n.text() === 'Save')
-      .simulate('click');
+    fireEvent.change(editor(), { target: { value: 'updated' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(wrap.text()).toContain('Saved: /home/zis3c/about.txt');
+    expect(container.textContent).toContain('Saved: /home/zis3c/about.txt');
   });
 
   it('reports when the document has no writable path', () => {
-    const wrap = setup({ filepath: undefined, filename: 'untitled' });
+    const { container } = setup({ filepath: undefined, filename: 'untitled' });
 
-    wrap
-      .find(Styled.ToolButton)
-      .filterWhere((n) => n.text() === 'Save')
-      .simulate('click');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(wrap.text()).toContain('No writable path');
+    expect(container.textContent).toContain('No writable path');
   });
 
   it('counts matches and replaces the next occurrence', () => {
-    const wrap = setup({ content: 'foo bar foo' });
+    const { container, editor, searchInputs } = setup({
+      content: 'foo bar foo',
+    });
 
-    wrap
-      .find(Styled.SearchInput)
-      .first()
-      .simulate('change', { target: { value: 'foo' } });
-    expect(wrap.text()).toContain('2 match(es)');
+    fireEvent.change(searchInputs()[0], { target: { value: 'foo' } });
+    expect(container.textContent).toContain('2 match(es)');
 
-    wrap
-      .find(Styled.ToolButton)
-      .filterWhere((n) => n.text() === 'Next')
-      .simulate('click');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-    wrap
-      .find(Styled.SearchInput)
-      .first()
-      .simulate('change', { target: { value: 'foo' } });
-    wrap
-      .find(Styled.TextEditor)
-      .simulate('keyup', { currentTarget: { selectionStart: 0 } });
+    fireEvent.change(searchInputs()[0], { target: { value: 'foo' } });
+    editor().setSelectionRange(0, 0);
+    fireEvent.keyUp(editor());
 
-    expect(wrap.text()).toContain('2 match(es)');
+    expect(container.textContent).toContain('2 match(es)');
   });
 
   it('toggles the replace field with Ctrl+H', () => {
-    const wrap = setup();
+    const { searchInputs } = setup();
 
-    expect(wrap.find(Styled.SearchInput)).toHaveLength(1);
+    expect(searchInputs()).toHaveLength(1);
 
     act(() => {
       window.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'h', ctrlKey: true })
       );
     });
-    wrap.update();
 
-    expect(wrap.find(Styled.SearchInput)).toHaveLength(2);
+    expect(searchInputs()).toHaveLength(2);
   });
 
   it('saves with Ctrl+S', () => {
-    const wrap = setup({ filepath: '/home/zis3c/about.txt' });
+    const { container } = setup({ filepath: '/home/zis3c/about.txt' });
 
     act(() => {
       window.dispatchEvent(
         new KeyboardEvent('keydown', { key: 's', ctrlKey: true })
       );
     });
-    wrap.update();
 
-    expect(wrap.text()).toContain('Saved: /home/zis3c/about.txt');
+    expect(container.textContent).toContain('Saved: /home/zis3c/about.txt');
   });
 });

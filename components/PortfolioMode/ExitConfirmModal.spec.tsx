@@ -1,12 +1,11 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import ExitConfirmModal from './ExitConfirmModal';
 
 const setup = (themeMode: 'terminal' | 'paper' = 'terminal') => {
   const onCancel = jest.fn();
   const onConfirm = jest.fn();
-  const wrap = mount(
+  const { container } = render(
     <ExitConfirmModal
       isOpen={true}
       themeMode={themeMode}
@@ -14,18 +13,12 @@ const setup = (themeMode: 'terminal' | 'paper' = 'terminal') => {
       onConfirm={onConfirm}
     />
   );
-  return { wrap, onCancel, onConfirm };
+  return { container, onCancel, onConfirm };
 };
-
-const buttonByText = (wrap: ReturnType<typeof mount>, text: string) =>
-  wrap
-    .find('button')
-    .filterWhere((node) => node.text().includes(text))
-    .first();
 
 describe('ExitConfirmModal', () => {
   it('renders nothing when closed', () => {
-    const wrap = mount(
+    const { container } = render(
       <ExitConfirmModal
         isOpen={false}
         themeMode="terminal"
@@ -34,57 +27,52 @@ describe('ExitConfirmModal', () => {
       />
     );
 
-    expect(wrap.html()).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('confirms leaving portfolio mode', () => {
-    const { wrap, onConfirm } = setup();
+    const { container, onConfirm } = setup();
 
-    expect(wrap.find('[role="dialog"]').hostNodes()).toHaveLength(1);
-    expect(wrap.text()).toContain('Leave Portfolio Mode?');
-    buttonByText(wrap, 'Return to Boot Menu').simulate('click');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(container.textContent).toContain('Leave Portfolio Mode?');
+    fireEvent.click(
+      screen.getByRole('button', { name: /return to boot menu/i })
+    );
 
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it('cancels leaving portfolio mode', () => {
-    const { wrap, onCancel } = setup();
+    const { onCancel } = setup();
 
-    buttonByText(wrap, 'Cancel').simulate('click');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
   it('closes on Escape', () => {
-    const { wrap, onCancel } = setup();
+    const { onCancel } = setup();
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    });
+    fireEvent.keyDown(window, { key: 'Escape' });
 
     expect(onCancel).toHaveBeenCalledTimes(1);
-    expect(wrap.find('[role="dialog"]').hostNodes()).toHaveLength(1);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('closes when the backdrop is clicked but not the card', () => {
-    const { wrap, onCancel } = setup();
-    const dialogNode = wrap.find('[role="dialog"]').hostNodes().getDOMNode();
+    const { onCancel } = setup();
+    const dialogNode = screen.getByRole('dialog');
 
-    act(() => {
-      dialogNode.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
+    fireEvent.click(dialogNode);
     expect(onCancel).not.toHaveBeenCalled();
 
-    act(() => {
-      const overlayNode = dialogNode.parentElement as HTMLElement;
-      overlayNode.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
+    fireEvent.click(dialogNode.parentElement as HTMLElement);
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
   it('renders the light theme variant', () => {
-    const { wrap } = setup('paper');
+    const { container } = setup('paper');
 
-    expect(wrap.text()).toContain('Return to the boot menu?');
+    expect(container.textContent).toContain('Return to the boot menu?');
   });
 });

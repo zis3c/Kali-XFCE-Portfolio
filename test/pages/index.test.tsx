@@ -1,31 +1,19 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
-import { Provider } from 'react-redux';
-import { ThemeProvider } from 'styled-components';
-import { storeFactory } from '../../test/testUtils';
-import { mockReduxStore } from '../../test/mockReduxStore';
-import { useSystemDesign } from '../../design-system/useSystemDesign';
+import { fireEvent, screen } from '@testing-library/react';
+import { renderWithProviders } from '../../test/testUtils';
 import { SESSION_ACTION_EVENT } from '../../utils/session-actions';
 import Home from '../../pages/index';
-import * as BootStyled from '../../components/BootChooser/BootChooser.styles';
-import * as PortfolioStyled from '../../components/PortfolioMode/PortfolioMode.styles';
-import PortfolioMode from '../../components/PortfolioMode/PortfolioMode';
-import Loader from '../../components/Loader/Loader';
 
-const { darkTheme } = useSystemDesign();
+const setup = () => renderWithProviders(<Home title="zis3c@kali" />);
 
-const setup = () => {
-  const store = storeFactory(mockReduxStore);
-  const wrap = mount(
-    <ThemeProvider theme={darkTheme}>
-      <Provider store={store}>
-        <Home title="zis3c@kali" />
-      </Provider>
-    </ThemeProvider>
-  );
-  return { wrap, store };
-};
+const bootPortfolio = () =>
+  screen.getByRole('button', { name: 'Portfolio Mode (default)' });
+const bootKali = () =>
+  screen.getByRole('button', { name: 'Kali Linux XFCE Mode' });
+const portfolioNav = () =>
+  screen.queryByRole('navigation', { name: 'Portfolio sections' });
+const loader = () => screen.queryByText(/Starting Kali Linux XFCE Desktop/);
 
 describe('Home', () => {
   beforeEach(() => {
@@ -40,100 +28,95 @@ describe('Home', () => {
   });
 
   it('starts on the boot chooser', () => {
-    const { wrap } = setup();
+    setup();
 
-    expect(wrap.text()).toContain('Portfolio Mode (default)');
-    expect(wrap.find(PortfolioMode)).toHaveLength(0);
+    expect(bootPortfolio()).toBeInTheDocument();
+    expect(portfolioNav()).toBeNull();
   });
 
   it('enters portfolio mode and returns to the chooser', () => {
-    const { wrap } = setup();
+    setup();
 
-    wrap.find(BootStyled.Button).at(0).simulate('click');
-    wrap.update();
-    expect(wrap.find(PortfolioMode)).toHaveLength(1);
+    fireEvent.click(bootPortfolio());
+    expect(portfolioNav()).not.toBeNull();
 
-    wrap.find(PortfolioStyled.BackButton).simulate('click');
-    wrap.update();
-    wrap
-      .find('button')
-      .filterWhere((node) => node.text().includes('Return to Boot Menu'))
-      .simulate('click');
-    wrap.update();
-    expect(wrap.find(PortfolioMode)).toHaveLength(0);
-    expect(wrap.text()).toContain('Portfolio Mode (default)');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open system boot menu' })
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Return to Boot Menu' })
+    );
+
+    expect(portfolioNav()).toBeNull();
+    expect(bootPortfolio()).toBeInTheDocument();
   });
 
   it('boots into Kali mode', () => {
-    const { wrap } = setup();
+    setup();
 
-    wrap.find(BootStyled.Button).at(1).simulate('click');
-    wrap.update();
+    fireEvent.click(bootKali());
 
-    expect(wrap.find(Loader)).toHaveLength(1);
+    expect(loader()).not.toBeNull();
   });
 
   it('restarts back to the boot menu from a session action', () => {
-    const { wrap } = setup();
+    setup();
 
-    wrap.find(BootStyled.Button).at(1).simulate('click');
-    wrap.update();
+    fireEvent.click(bootKali());
 
     act(() => {
       window.dispatchEvent(
         new CustomEvent(SESSION_ACTION_EVENT, { detail: 'restart' })
       );
     });
-    wrap.update();
 
-    expect(wrap.find(Loader)).toHaveLength(0);
-    expect(wrap.text()).toContain('Portfolio Mode (default)');
+    expect(loader()).toBeNull();
+    expect(bootPortfolio()).toBeInTheDocument();
   });
 
   it('supports keyboard navigation and BIOS hints on the boot menu', () => {
-    const { wrap } = setup();
+    setup();
 
-    wrap.find(BootStyled.Button).at(0).simulate('click');
-    wrap.find(PortfolioStyled.BackButton).simulate('click');
-    wrap.update();
-    wrap
-      .find('button')
-      .filterWhere((node) => node.text().includes('Return to Boot Menu'))
-      .simulate('click');
-    wrap.update();
+    fireEvent.click(bootPortfolio());
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open system boot menu' })
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Return to Boot Menu' })
+    );
+
+    const activeClass = bootPortfolio().className;
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
     });
-    wrap.update();
-    expect(wrap.find(BootStyled.Button).at(1).prop('isActive')).toBe(true);
+    expect(bootKali().className).toBe(activeClass);
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2' }));
     });
-    wrap.update();
-    expect(wrap.text()).toContain('BIOS setup is protected');
+    expect(screen.getByText(/BIOS setup is protected/)).toBeInTheDocument();
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8' }));
     });
-    wrap.update();
-    expect(wrap.text()).toContain('Advanced boot options opened');
+    expect(
+      screen.getByText(/Advanced boot options opened/)
+    ).toBeInTheDocument();
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     });
-    wrap.update();
-    expect(wrap.find(Loader)).toHaveLength(1);
+    expect(loader()).not.toBeNull();
   });
 
   it('launches Portfolio Mode when pressing Enter on default boot option', () => {
-    const { wrap } = setup();
+    setup();
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     });
-    wrap.update();
-    expect(wrap.find(PortfolioMode)).toHaveLength(1);
+
+    expect(portfolioNav()).not.toBeNull();
   });
 });

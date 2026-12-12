@@ -1,36 +1,27 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { queryStyled, renderWithProviders } from '../../test/testUtils';
 import AppCenter from './AppCenter';
 
 import * as Styled from './AppCenter.styles';
 
-/**
- * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
- */
-const setup = () => {
-  return mount(withReduxAndStyledProviders(<AppCenter />));
-};
-
 describe('AppCenter', () => {
-  const wrap = setup();
+  let container: HTMLElement;
+
+  beforeEach(() => {
+    ({ container } = renderWithProviders(<AppCenter />));
+  });
 
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    expect(container).toBeInTheDocument();
   });
 
   it('should render search input', () => {
-    const searchInput = wrap.find(Styled.SearchInput);
-    expect(searchInput.length).toBe(1);
+    expect(queryStyled(container, Styled.SearchInput)).not.toBeNull();
   });
   it('should render category sidebar', () => {
-    const sidebar = wrap.find(Styled.CategorySidebar);
-    expect(sidebar.length).toBe(1);
+    expect(queryStyled(container, Styled.CategorySidebar)).not.toBeNull();
   });
   it('should render app list', () => {
-    const appList = wrap.find(Styled.AppList);
-    expect(appList.length).toBe(1);
+    expect(queryStyled(container, Styled.AppList)).not.toBeNull();
   });
 });

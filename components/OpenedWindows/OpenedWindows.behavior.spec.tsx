@@ -1,13 +1,12 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
-import { storeFactory } from '../../test/testUtils';
+import { queryStyledAll, storeFactory } from '../../test/testUtils';
 import { mockReduxStore } from '../../test/mockReduxStore';
 import { useSystemDesign } from '../../design-system/useSystemDesign';
 import OpenedWindows from './OpenedWindows';
-import Window from '../Window/Window';
+import * as WindowStyled from '../Window/Window.styles';
 
 const { darkTheme } = useSystemDesign();
 
@@ -30,14 +29,14 @@ const setup = () => {
       activeWorkspace: 1,
     },
   });
-  const wrap = mount(
+  const result = render(
     <ThemeProvider theme={darkTheme}>
       <Provider store={store}>
         <OpenedWindows />
       </Provider>
     </ThemeProvider>
   );
-  return { wrap, store };
+  return { ...result, store };
 };
 
 describe('OpenedWindows behavior', () => {
@@ -53,18 +52,16 @@ describe('OpenedWindows behavior', () => {
   });
 
   it('renders open windows for the active workspace', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    expect(wrap.find(Window)).toHaveLength(1);
-    expect(wrap.text()).toContain('Terminal');
+    expect(queryStyledAll(container, WindowStyled.Container)).toHaveLength(1);
+    expect(container.textContent).toContain('Terminal');
   });
 
   it('closes and clears a window', () => {
-    const { wrap, store } = setup();
+    const { store } = setup();
 
-    act(() => {
-      wrap.find(Window).prop('closeWindow')();
-    });
+    fireEvent.click(screen.getByTitle('Close'));
 
     expect(store.getState().windows.openedWindows[0].isOpen).toBe(false);
 
@@ -76,11 +73,9 @@ describe('OpenedWindows behavior', () => {
   });
 
   it('minimizes windows', () => {
-    const { wrap, store } = setup();
+    const { store } = setup();
 
-    act(() => {
-      wrap.find(Window).prop('minimizeWindow')();
-    });
+    fireEvent.click(screen.getByTitle('Minimize'));
 
     expect(store.getState().windows.openedWindows[0].isMinimized).toBe(true);
   });

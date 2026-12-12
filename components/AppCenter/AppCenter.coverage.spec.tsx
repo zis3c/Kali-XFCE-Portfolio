@@ -1,41 +1,33 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
 import { storeFactory } from '../../test/testUtils';
 import { mockReduxStore } from '../../test/mockReduxStore';
 import { useSystemDesign } from '../../design-system/useSystemDesign';
 import AppCenter from './AppCenter';
-import * as Styled from './AppCenter.styles';
 
 const { darkTheme } = useSystemDesign();
 
-const render = () => {
+const setup = () => {
   const store = storeFactory(mockReduxStore);
-  const wrap = mount(
+  const { container } = render(
     <ThemeProvider theme={darkTheme}>
       <Provider store={store}>
         <AppCenter />
       </Provider>
     </ThemeProvider>
   );
-  return { wrap, store };
+  return { container, store };
 };
 
-const clickCategory = (wrap: ReturnType<typeof mount>, name: string) =>
-  wrap
-    .find(Styled.CategoryItem)
-    .filterWhere((node) => node.text().includes(name))
-    .simulate('click');
-const clickApp = (wrap: ReturnType<typeof mount>, name: string) =>
-  wrap
-    .find(Styled.AppItem)
-    .filterWhere((node) => node.text().includes(name))
-    .simulate('click');
+const clickCategory = (name: string) =>
+  fireEvent.click(screen.getByRole('button', { name }));
+const clickApp = (name: string) => fireEvent.click(screen.getByText(name));
 
 describe('AppCenter coverage', () => {
   it('opens every favorite app action', () => {
-    const { wrap, store } = render();
+    const { store } = setup();
 
     for (const name of [
       'Thunar File Manager',
@@ -44,7 +36,7 @@ describe('AppCenter coverage', () => {
       'Projects',
       'Contact',
     ]) {
-      clickApp(wrap, name);
+      clickApp(name);
     }
 
     expect(
@@ -53,9 +45,9 @@ describe('AppCenter coverage', () => {
   });
 
   it('opens terminal from favorites', () => {
-    const { wrap, store } = render();
+    const { store } = setup();
 
-    clickApp(wrap, 'Terminal Emulator');
+    clickApp('Terminal Emulator');
 
     expect(store.getState().windows.openedWindows).toHaveLength(1);
     expect(store.getState().windows.openedWindows[0].windowName).toContain(
@@ -64,40 +56,42 @@ describe('AppCenter coverage', () => {
   });
 
   it('opens development apps', () => {
-    const { wrap, store } = render();
-    clickCategory(wrap, 'Development');
+    const { store } = setup();
+    clickCategory('Development');
 
-    clickApp(wrap, 'Skills');
-    clickApp(wrap, 'Projects');
+    clickApp('Skills');
+    clickApp('Projects');
 
     expect(store.getState().windows.openedWindows.length).toBe(2);
   });
 
   it('opens internet apps', () => {
-    const { wrap, store } = render();
-    clickCategory(wrap, 'Internet');
+    const { store } = setup();
+    clickCategory('Internet');
 
-    clickApp(wrap, 'Google Chrome');
+    clickApp('Google Chrome');
 
     expect(store.getState().windows.openedWindows).toHaveLength(1);
   });
 
   it('handles the settings manager no-op action', () => {
-    const { wrap, store } = render();
-    clickCategory(wrap, 'Settings');
+    const { store } = setup();
+    clickCategory('Settings');
 
-    clickApp(wrap, 'Settings Manager');
+    clickApp('Settings Manager');
 
     expect(store.getState().windows.openedWindows).toHaveLength(0);
   });
 
   it('opens the selected app with Enter', () => {
-    const { wrap, store } = render();
+    const { store } = setup();
 
-    wrap
-      .find(Styled.SearchInput)
-      .simulate('change', { target: { value: 'mousepad' } })
-      .simulate('keydown', { key: 'Enter', preventDefault: jest.fn() });
+    fireEvent.change(screen.getByPlaceholderText('Search...'), {
+      target: { value: 'mousepad' },
+    });
+    fireEvent.keyDown(screen.getByPlaceholderText('Search...'), {
+      key: 'Enter',
+    });
 
     expect(store.getState().windows.openedWindows).toHaveLength(1);
     expect(store.getState().windows.openedWindows[0].windowName).toContain(

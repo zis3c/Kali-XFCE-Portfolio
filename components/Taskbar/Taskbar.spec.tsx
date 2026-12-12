@@ -1,25 +1,22 @@
-import { shallow } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { screen } from '@testing-library/react';
+import { renderWithProviders } from '../../test/testUtils';
 import Taskbar from './Taskbar';
 
 /**
  * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
+ *@returns {RenderResult} - RTL render result
  */
 const setup = () => {
-  return shallow(
-    withReduxAndStyledProviders(
-      <Taskbar activeWorkspace={1} onWorkspaceChange={() => undefined} />
-    )
+  return renderWithProviders(
+    <Taskbar activeWorkspace={1} onWorkspaceChange={() => undefined} />
   );
 };
 
 describe('Taskbar', () => {
-  const wrap = setup();
-
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+    expect(container.firstChild).not.toBeNull();
+    expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
   });
 });

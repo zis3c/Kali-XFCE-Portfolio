@@ -1,12 +1,12 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { render } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
-import { storeFactory } from '../../test/testUtils';
+import { queryStyledAll, storeFactory } from '../../test/testUtils';
 import { mockReduxStore } from '../../test/mockReduxStore';
 import { useSystemDesign } from '../../design-system/useSystemDesign';
 import OpenedWindows from './OpenedWindows';
-import Window from '../Window/Window';
+import * as WindowStyled from '../Window/Window.styles';
 
 const { darkTheme } = useSystemDesign();
 
@@ -37,7 +37,7 @@ describe('OpenedWindows coverage', () => {
       },
     });
 
-    const wrap = mount(
+    const { container } = render(
       <ThemeProvider theme={darkTheme}>
         <Provider store={store}>
           <OpenedWindows />
@@ -45,7 +45,7 @@ describe('OpenedWindows coverage', () => {
       </ThemeProvider>
     );
 
-    expect(wrap.find(Window)).toHaveLength(1);
-    expect(wrap.text()).toContain('Eligible');
+    expect(queryStyledAll(container, WindowStyled.Container)).toHaveLength(1);
+    expect(container.textContent).toContain('Eligible');
   });
 });

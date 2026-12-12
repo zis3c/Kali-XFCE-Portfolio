@@ -1,98 +1,60 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
-import { Rnd } from 'react-rnd';
-import { Provider } from 'react-redux';
-import { ThemeProvider } from 'styled-components';
-import { storeFactory } from '../../test/testUtils';
-import { mockReduxStore } from '../../test/mockReduxStore';
-import { useSystemDesign } from '../../design-system/useSystemDesign';
+import { fireEvent } from '@testing-library/react';
+import {
+  queryStyled,
+  queryStyledAll,
+  renderWithProviders,
+} from '../../test/testUtils';
 import DesktopApps from './DesktopApps';
 import * as Styled from './DesktopApps.styles';
-import DesktopButton from '../DesktopButton/DesktopButton';
+import * as ButtonStyled from '../DesktopButton/DesktopButton.styles';
 
-const { darkTheme } = useSystemDesign();
+const setup = () => renderWithProviders(<DesktopApps />);
 
-const setup = () => {
-  const store = storeFactory(mockReduxStore);
-  const wrap = mount(
-    <ThemeProvider theme={darkTheme}>
-      <Provider store={store}>
-        <DesktopApps />
-      </Provider>
-    </ThemeProvider>
-  );
-  return { wrap, store };
-};
+const getDesktopContainer = (container: HTMLElement) =>
+  queryStyled(container, Styled.DesktopContainer) as HTMLElement;
 
-const mouseEvent = (target: unknown, currentTarget: unknown) =>
-  ({
-    target,
-    currentTarget: {
-      ...(currentTarget as Record<string, unknown>),
-      getBoundingClientRect: () => ({ left: 0, top: 0 }),
-    },
-    clientX: 10,
-    clientY: 10,
-  }) as unknown as React.MouseEvent<HTMLDivElement>;
+const getIcons = (container: HTMLElement) =>
+  queryStyledAll(container, ButtonStyled.ButtonContainer) as HTMLElement[];
 
-type MouseHandler = (event: React.MouseEvent<HTMLDivElement>) => void;
+const getDraggableNode = (element: HTMLElement) =>
+  element.closest('.react-draggable') as HTMLElement;
 
 describe('DesktopApps behavior', () => {
   it('lays out all desktop icons', () => {
-    const { wrap } = setup();
-    expect(wrap.find(DesktopButton)).toHaveLength(6);
+    const { container } = setup();
+    expect(getIcons(container)).toHaveLength(6);
   });
 
   it('draws a selection box while dragging on the desktop', () => {
-    const { wrap } = setup();
-    const container = wrap.find(Styled.DesktopContainer);
-    const onMouseDown = container.prop('onMouseDown') as MouseHandler;
-    const onMouseMove = container.prop('onMouseMove') as MouseHandler;
-    const onMouseUp = container.prop('onMouseUp') as () => void;
+    const { container } = setup();
+    const desktop = getDesktopContainer(container);
 
-    const event = mouseEvent(null, {});
-    (event as unknown as { target: unknown }).target = (
-      event as unknown as { currentTarget: unknown }
-    ).currentTarget;
+    fireEvent.mouseDown(desktop, { clientX: 10, clientY: 10 });
+    fireEvent.mouseMove(desktop, { clientX: 10, clientY: 10 });
 
-    act(() => {
-      onMouseDown(event);
-    });
-    wrap.update();
+    expect(queryStyledAll(container, Styled.SelectionBox)).toHaveLength(1);
 
-    act(() => {
-      onMouseMove(mouseEvent(null, {}));
-    });
-    wrap.update();
-
-    expect(wrap.find(Styled.SelectionBox)).toHaveLength(1);
-
-    act(() => {
-      onMouseUp();
-    });
-    wrap.update();
+    fireEvent.mouseUp(desktop);
   });
 
   it('normalizes icon positions when the viewport is resized', () => {
-    const { wrap } = setup();
+    const { container } = setup();
     const originalInnerWidth = window.innerWidth;
     const originalInnerHeight = window.innerHeight;
 
-    act(() => {
-      Object.defineProperty(window, 'innerWidth', {
-        value: 200,
-        configurable: true,
-      });
-      Object.defineProperty(window, 'innerHeight', {
-        value: 200,
-        configurable: true,
-      });
-      window.dispatchEvent(new Event('resize'));
+    Object.defineProperty(window, 'innerWidth', {
+      value: 200,
+      configurable: true,
     });
-    wrap.update();
+    Object.defineProperty(window, 'innerHeight', {
+      value: 200,
+      configurable: true,
+    });
 
-    expect(wrap.find(Rnd).length).toBe(6);
+    fireEvent(window, new Event('resize'));
+
+    expect(getIcons(container)).toHaveLength(6);
 
     Object.defineProperty(window, 'innerWidth', {
       value: originalInnerWidth,
@@ -105,29 +67,34 @@ describe('DesktopApps behavior', () => {
   });
 
   it('snaps a dragged icon to the grid', () => {
-    const { wrap } = setup();
-    const rnd = wrap.find(Rnd).first();
-
-    act(() => {
-      rnd.prop('onDragStop')?.({} as never, { x: 100, y: 120 });
+    const { container } = setup();
+    const desktop = getDesktopContainer(container);
+    Object.defineProperty(desktop, 'clientWidth', {
+      value: 1000,
+      configurable: true,
     });
-    wrap.update();
+    Object.defineProperty(desktop, 'clientHeight', {
+      value: 1000,
+      configurable: true,
+    });
+    const icons = getIcons(container);
 
-    expect(wrap.find(Rnd).length).toBe(6);
+    fireEvent.mouseDown(icons[0], { clientX: 10, clientY: 10 });
+    fireEvent.mouseMove(document, { clientX: 10, clientY: 94 });
+    fireEvent.mouseUp(document, { clientX: 10, clientY: 94 });
+
+    expect(getIcons(container)).toHaveLength(6);
+    expect(getDraggableNode(getIcons(container)[1]).style.transform).toBe(
+      'translate(12px,12px)'
+    );
   });
 
   it('selects an icon on control click', () => {
-    const { wrap } = setup();
-    const button = wrap.find(DesktopButton).first();
+    const { container } = setup();
+    const initialClassName = getIcons(container)[0].className;
 
-    act(() => {
-      button.prop('onSelect')?.({
-        stopPropagation: jest.fn(),
-        ctrlKey: true,
-      } as unknown as React.MouseEvent);
-    });
-    wrap.update();
+    fireEvent.click(getIcons(container)[0], { ctrlKey: true });
 
-    expect(wrap.find(DesktopButton).first().prop('isSelected')).toBe(true);
+    expect(getIcons(container)[0].className).not.toBe(initialClassName);
   });
 });

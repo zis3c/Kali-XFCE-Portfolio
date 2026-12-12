@@ -63,9 +63,7 @@ and pulled in the vulnerable webpack/tar/postcss toolchain.
 
 No high, critical, or moderate production advisories remain.
 
-One moderate advisory chain stays open in development-only transitive packages:
-`css-what` (Enzyme via Cheerio). Its patched version requires replacing Enzyme,
-so it is accepted until the component tests move to React Testing Library.
+There are no open production or development advisories.
 
 When the review date passes, the audit script fails until the allowlist is
 reviewed and renewed.

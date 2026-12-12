@@ -1,6 +1,6 @@
-import { mount } from 'enzyme';
 import React, { useRef } from 'react';
 import { act } from 'react';
+import { render } from '@testing-library/react';
 import useHover from './useHover';
 
 const Harness = () => {
@@ -17,30 +17,29 @@ const NullRefHarness = () => {
 
 describe('useHover', () => {
   it('tracks mouse enter, move, and leave', () => {
-    const wrap = mount(<Harness />);
-    const node = wrap.find('div').getDOMNode();
+    const { container } = render(<Harness />);
+    const node = container.querySelector('div') as HTMLDivElement;
 
     act(() => {
       node.dispatchEvent(new MouseEvent('mouseenter'));
     });
-    wrap.update();
-    expect(wrap.find('div').prop('data-hover')).toBe(true);
+    expect(node.getAttribute('data-hover')).toBe('true');
 
     act(() => {
       node.dispatchEvent(new MouseEvent('mousemove'));
     });
-    wrap.update();
-    expect(wrap.find('div').prop('data-hover')).toBe(true);
+    expect(node.getAttribute('data-hover')).toBe('true');
 
     act(() => {
       node.dispatchEvent(new MouseEvent('mouseleave'));
     });
-    wrap.update();
-    expect(wrap.find('div').prop('data-hover')).toBe(false);
+    expect(node.getAttribute('data-hover')).toBe('false');
   });
 
   it('does nothing when the ref is empty', () => {
-    const wrap = mount(<NullRefHarness />);
-    expect(wrap.find('span').prop('data-hover')).toBe(false);
+    const { container } = render(<NullRefHarness />);
+    const node = container.querySelector('span') as HTMLSpanElement;
+
+    expect(node.getAttribute('data-hover')).toBe('false');
   });
 });

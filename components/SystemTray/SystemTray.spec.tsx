@@ -1,34 +1,33 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { queryStyled, renderWithProviders } from '../../test/testUtils';
 import SystemTray from './SystemTray';
-import Taskbar from '../Taskbar/Taskbar';
-
 import * as Styled from './SystemTray.styles';
+import * as TaskbarStyled from '../Taskbar/Taskbar.styles';
 
 /**
  * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
+ *@returns {RenderResult} - RTL render result
  */
 const setup = () => {
-  return mount(withReduxAndStyledProviders(<SystemTray />));
+  return renderWithProviders(<SystemTray />);
 };
 
 describe('SystemTray', () => {
-  const wrap = setup();
-
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+    expect(container.firstChild).not.toBeNull();
+    expect(queryStyled(container, Styled.Container)).toBeInTheDocument();
   });
 
   it('should render Applications button', () => {
-    const appsBtn = wrap.find(Styled.ApplicationsButton);
-    expect(appsBtn.length).toBe(1);
+    const { container } = setup();
+    expect(
+      queryStyled(container, Styled.ApplicationsButton)
+    ).toBeInTheDocument();
   });
 
   it('should render Taskbar', () => {
-    const taskbar = wrap.find(Taskbar);
-    expect(taskbar.length).toBe(1);
+    const { container } = setup();
+    expect(queryStyled(container, TaskbarStyled.Container)).toBeInTheDocument();
   });
 });

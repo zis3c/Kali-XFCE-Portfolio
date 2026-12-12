@@ -1,6 +1,5 @@
-import { mount } from 'enzyme';
-import React from 'react';
-import { act } from 'react';
+import React, { act } from 'react';
+import { renderWithProviders } from '../../test/testUtils';
 import AsciiWaveBg from './AsciiWaveBg';
 
 interface MockContext {
@@ -57,7 +56,9 @@ describe('AsciiWaveBg', () => {
 
   it('renders and animates the ASCII wave canvas', () => {
     context.setTransform = jest.fn();
-    const wrap = mount(<AsciiWaveBg themeMode="terminal" />);
+    const { unmount } = renderWithProviders(
+      <AsciiWaveBg themeMode="terminal" />
+    );
 
     expect(context.fillText).toHaveBeenCalled();
     expect(context.fillStyle).toBe('#a1a1aa');
@@ -77,12 +78,12 @@ describe('AsciiWaveBg', () => {
 
     expect(context.fillText).toHaveBeenCalled();
 
-    wrap.unmount();
+    unmount();
     expect(window.cancelAnimationFrame).toHaveBeenCalled();
   });
 
   it('uses the paper palette', () => {
-    mount(<AsciiWaveBg themeMode="paper" />);
+    renderWithProviders(<AsciiWaveBg themeMode="paper" />);
 
     expect(context.fillStyle).toBe('#3f3f46');
   });
@@ -92,10 +93,12 @@ describe('AsciiWaveBg', () => {
       null
     );
 
-    const wrap = mount(<AsciiWaveBg themeMode="terminal" />);
+    const { container } = renderWithProviders(
+      <AsciiWaveBg themeMode="terminal" />
+    );
 
     expect(context.fillText).not.toHaveBeenCalled();
-    expect(wrap.find('canvas')).toHaveLength(1);
+    expect(container.querySelectorAll('canvas')).toHaveLength(1);
   });
 
   it('does nothing when the canvas context throws', () => {
@@ -103,7 +106,9 @@ describe('AsciiWaveBg', () => {
       undefined
     );
 
-    expect(() => mount(<AsciiWaveBg themeMode="terminal" />)).not.toThrow();
+    expect(() =>
+      renderWithProviders(<AsciiWaveBg themeMode="terminal" />)
+    ).not.toThrow();
     expect(context.fillText).not.toHaveBeenCalled();
   });
 });

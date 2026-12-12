@@ -1,9 +1,12 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
+import { fireEvent, render } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
-import { storeFactory } from '../../test/testUtils';
+import {
+  queryStyled,
+  queryStyledAll,
+  storeFactory,
+} from '../../test/testUtils';
 import { mockReduxStore } from '../../test/mockReduxStore';
 import { useSystemDesign } from '../../design-system/useSystemDesign';
 import { SESSION_ACTION_EVENT } from '../../utils/session-actions';
@@ -12,23 +15,24 @@ import * as Styled from './SystemTray.styles';
 
 const { darkTheme } = useSystemDesign();
 
-const setup = () => {
-  const store = storeFactory(mockReduxStore);
-  const wrap = mount(
+const setup = (store = storeFactory(mockReduxStore)) => {
+  const result = render(
     <ThemeProvider theme={darkTheme}>
       <Provider store={store}>
         <SystemTray />
       </Provider>
     </ThemeProvider>
   );
-  return { wrap, store };
+  return { ...result, store };
 };
 
 describe('SystemTray behavior', () => {
   it('opens the app center', () => {
-    const { wrap, store } = setup();
+    const { container, store } = setup();
 
-    wrap.find(Styled.ApplicationsButton).simulate('click');
+    fireEvent.click(
+      queryStyled(container, Styled.ApplicationsButton) as Element
+    );
 
     expect(store.getState().ui.isAppCenterOpen).toBe(true);
   });
@@ -52,37 +56,29 @@ describe('SystemTray behavior', () => {
         activeWorkspace: 1,
       },
     });
-    const wrap = mount(
-      <ThemeProvider theme={darkTheme}>
-        <Provider store={store}>
-          <SystemTray />
-        </Provider>
-      </ThemeProvider>
-    );
+    const { container } = setup(store);
 
-    wrap.find(Styled.TaskButton).simulate('click');
+    fireEvent.click(queryStyledAll(container, Styled.TaskButton)[0]);
 
     expect(store.getState().windows.activeWindowName).toBe('Terminal');
   });
 
   it('opens the panel context menu and logs out', () => {
-    const { wrap } = setup();
+    const { container } = setup();
     const listener = jest.fn();
     window.addEventListener(SESSION_ACTION_EVENT, listener);
 
-    wrap.find(Styled.Container).simulate('contextmenu', {
-      preventDefault: jest.fn(),
+    fireEvent.contextMenu(queryStyled(container, Styled.Container) as Element, {
       clientX: 10,
       clientY: 20,
     });
-    wrap.update();
 
-    expect(wrap.text()).toContain('Panel Preferences');
+    expect(container.textContent).toContain('Panel Preferences');
 
-    wrap
-      .find(Styled.PanelItem)
-      .filterWhere((n) => n.text() === 'Log Out')
-      .simulate('click');
+    const logOutItem = queryStyledAll(container, Styled.PanelItem).find(
+      (item) => item.textContent === 'Log Out'
+    ) as HTMLElement;
+    fireEvent.click(logOutItem);
 
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toBe('logout');
 
@@ -90,21 +86,16 @@ describe('SystemTray behavior', () => {
   });
 
   it('closes the panel menu with Escape', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    wrap.find(Styled.Container).simulate('contextmenu', {
-      preventDefault: jest.fn(),
+    fireEvent.contextMenu(queryStyled(container, Styled.Container) as Element, {
       clientX: 10,
       clientY: 20,
     });
-    wrap.update();
-    expect(wrap.find(Styled.PanelMenu)).toHaveLength(1);
+    expect(queryStyledAll(container, Styled.PanelMenu)).toHaveLength(1);
 
-    act(() => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    });
-    wrap.update();
+    fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(wrap.find(Styled.PanelMenu)).toHaveLength(0);
+    expect(queryStyledAll(container, Styled.PanelMenu)).toHaveLength(0);
   });
 });

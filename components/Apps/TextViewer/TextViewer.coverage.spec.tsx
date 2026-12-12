@@ -1,100 +1,92 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { act } from 'react';
-import { withReduxAndStyledProviders } from '../../../test/testUtils';
+import { act, fireEvent, screen } from '@testing-library/react';
+import {
+  queryStyled,
+  queryStyledAll,
+  renderWithProviders,
+} from '../../../test/testUtils';
 import TextViewer from './TextViewer';
 import * as Styled from './TextViewer.styles';
 
 const setup = (
   overrides: Partial<React.ComponentProps<typeof TextViewer>> = {}
-) =>
-  mount(
-    withReduxAndStyledProviders(
-      <TextViewer content="foo bar foo" filename="about.txt" {...overrides} />
-    )
+) => {
+  const result = renderWithProviders(
+    <TextViewer content="foo bar foo" filename="about.txt" {...overrides} />
   );
+  const editor = (): HTMLTextAreaElement =>
+    queryStyled(result.container, Styled.TextEditor) as HTMLTextAreaElement;
+  const searchInputs = (): HTMLInputElement[] =>
+    queryStyledAll(result.container, Styled.SearchInput) as HTMLInputElement[];
+  return { ...result, editor, searchInputs };
+};
 
-const toolButton = (wrap: ReturnType<typeof mount>, label: string) =>
-  wrap.find(Styled.ToolButton).filterWhere((node) => node.text() === label);
+const toolButton = (label: string) =>
+  screen.getByRole('button', { name: label });
 
 describe('TextViewer coverage', () => {
   it('derives the target path from a filename and saves', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    toolButton(wrap, 'Save').simulate('click');
+    fireEvent.click(toolButton('Save'));
 
-    expect(wrap.text()).toContain('Saved: /home/zis3c/about.txt');
+    expect(container.textContent).toContain('Saved: /home/zis3c/about.txt');
   });
 
   it('reports a failed save for a missing path', () => {
-    const wrap = setup({ filepath: '/does/not/exist.txt' });
+    const { container } = setup({ filepath: '/does/not/exist.txt' });
 
-    toolButton(wrap, 'Save').simulate('click');
+    fireEvent.click(toolButton('Save'));
 
-    expect(wrap.text()).toContain('Save failed');
+    expect(container.textContent).toContain('Save failed');
   });
 
   it('does nothing when navigating with no search term', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    toolButton(wrap, 'Next').simulate('click');
-    toolButton(wrap, 'Prev').simulate('click');
+    fireEvent.click(toolButton('Next'));
+    fireEvent.click(toolButton('Prev'));
 
-    expect(wrap.text()).toContain('Ready');
+    expect(container.textContent).toContain('Ready');
   });
 
   it('navigates matches forward and backward', () => {
-    const wrap = setup();
+    const { container, searchInputs } = setup();
 
-    wrap
-      .find(Styled.SearchInput)
-      .first()
-      .simulate('change', { target: { value: 'foo' } });
-    toolButton(wrap, 'Next').simulate('click');
-    toolButton(wrap, 'Prev').simulate('click');
+    fireEvent.change(searchInputs()[0], { target: { value: 'foo' } });
+    fireEvent.click(toolButton('Next'));
+    fireEvent.click(toolButton('Prev'));
 
-    expect(wrap.text()).toContain('2 match(es)');
+    expect(container.textContent).toContain('2 match(es)');
   });
 
   it('replaces a match and reports when there is no next match', () => {
-    const wrap = setup();
+    const { container, editor, searchInputs } = setup();
 
-    wrap
-      .find(Styled.SearchInput)
-      .first()
-      .simulate('change', { target: { value: 'foo' } });
+    fireEvent.change(searchInputs()[0], { target: { value: 'foo' } });
 
     act(() => {
       window.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'h', ctrlKey: true })
       );
     });
-    wrap.update();
 
-    wrap
-      .find(Styled.SearchInput)
-      .at(1)
-      .simulate('change', { target: { value: 'baz' } });
-    toolButton(wrap, 'Replace').simulate('click');
-    wrap.update();
+    fireEvent.change(searchInputs()[1], { target: { value: 'baz' } });
+    fireEvent.click(toolButton('Replace'));
 
-    expect(wrap.find(Styled.TextEditor).prop('value')).toBe('baz bar foo');
-    expect(wrap.text()).toContain('Replaced one match');
+    expect(editor().value).toBe('baz bar foo');
+    expect(container.textContent).toContain('Replaced one match');
 
-    wrap
-      .find(Styled.SearchInput)
-      .first()
-      .simulate('change', { target: { value: 'zzz' } });
-    toolButton(wrap, 'Replace').simulate('click');
-    wrap.update();
+    fireEvent.change(searchInputs()[0], { target: { value: 'zzz' } });
+    fireEvent.click(toolButton('Replace'));
 
-    expect(wrap.text()).toContain('No next match');
+    expect(container.textContent).toContain('No next match');
   });
 
   it('focuses the search field with Ctrl+F', () => {
-    const wrap = setup();
-    const search = wrap.find(Styled.SearchInput).first().getDOMNode();
-    const focusSpy = jest.spyOn(search as HTMLInputElement, 'focus');
+    const { searchInputs } = setup();
+    const search = searchInputs()[0];
+    const focusSpy = jest.spyOn(search, 'focus');
 
     act(() => {
       window.dispatchEvent(
@@ -106,15 +98,13 @@ describe('TextViewer coverage', () => {
   });
 
   it('tracks the cursor from editor clicks and key ups', () => {
-    const wrap = setup();
+    const { editor } = setup();
 
-    wrap.find(Styled.TextEditor).simulate('click', {
-      currentTarget: { selectionStart: 2 },
-    });
-    wrap.find(Styled.TextEditor).simulate('keyup', {
-      currentTarget: { selectionStart: 3 },
-    });
+    editor().setSelectionRange(2, 2);
+    fireEvent.click(editor());
+    editor().setSelectionRange(3, 3);
+    fireEvent.keyUp(editor());
 
-    expect(wrap.find(Styled.TextEditor).prop('value')).toBe('foo bar foo');
+    expect(editor().value).toBe('foo bar foo');
   });
 });

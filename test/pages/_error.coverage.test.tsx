@@ -1,6 +1,6 @@
-import { shallow } from 'enzyme';
 import type { NextPageContext } from 'next';
 import React from 'react';
+import { render } from '@testing-library/react';
 import ErrorPage from '../../pages/_error';
 
 describe('ErrorPage coverage', () => {
@@ -19,8 +19,8 @@ describe('ErrorPage coverage', () => {
   });
 
   it('uses the fallback copy for unknown codes', () => {
-    const wrap = shallow(<ErrorPage statusCode={418} />);
+    const { container } = render(<ErrorPage statusCode={418} />);
 
-    expect(wrap.text()).toContain('parkour');
+    expect(container.textContent).toContain('parkour');
   });
 });

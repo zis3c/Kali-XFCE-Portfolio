@@ -52,7 +52,7 @@ launcher, plus a minimal Portfolio Mode for quick reading.
 | Language   | TypeScript 5.4 (strict)                              |
 | UI         | React 18, styled-components 5                        |
 | State      | Redux 4, Redux Thunk                                 |
-| Testing    | Jest, Enzyme                                         |
+| Testing    | Jest, React Testing Library                          |
 | Tooling    | ESLint, Prettier, Husky, lint-staged                 |
 | Security   | npm audit gate, CodeQL, Dependabot, security headers |
 | Deployment | Vercel                                               |

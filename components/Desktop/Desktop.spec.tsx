@@ -1,21 +1,22 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { renderWithProviders } from '../../test/testUtils';
 import Desktop from './Desktop';
+import * as Styled from './Desktop.styles';
+import { queryStyled } from '../../test/testUtils';
 
 /**
  * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
+ * @returns {RenderResult} - RTL render result
  */
 const setup = () => {
-  return mount(withReduxAndStyledProviders(<Desktop />));
+  return renderWithProviders(<Desktop />);
 };
 
 describe('Desktop', () => {
-  const wrap = setup();
+  const { container } = setup();
 
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    expect(container.firstChild).not.toBeNull();
+    expect(queryStyled(container, Styled.Container)).toBeInTheDocument();
   });
 });

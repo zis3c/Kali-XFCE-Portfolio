@@ -1,6 +1,6 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { ThemeProvider } from 'styled-components';
 import { storeFactory } from '../../../test/testUtils';
@@ -12,45 +12,40 @@ const { darkTheme } = useSystemDesign();
 
 const setup = (startPath = '/home/zis3c') => {
   const store = storeFactory(mockReduxStore);
-  const wrap = mount(
+  const result = render(
     <ThemeProvider theme={darkTheme}>
       <Provider store={store}>
         <FileManager startPath={startPath} />
       </Provider>
     </ThemeProvider>
   );
-  return { wrap, store };
+  return { ...result, store };
 };
 
-const root = (wrap: ReturnType<typeof mount>) => wrap.find('div').first();
-const entry = (wrap: ReturnType<typeof mount>, name: string) =>
-  wrap
-    .find('div')
-    .filterWhere((node) => node.text() === name)
-    .first();
-const button = (wrap: ReturnType<typeof mount>, label: string) =>
-  wrap.find('button').filterWhere((node) => node.text() === label);
-const pathBar = (wrap: ReturnType<typeof mount>, path: string) =>
-  wrap
-    .find('div')
-    .filterWhere((node) => node.text() === path)
-    .first();
+const root = (container: HTMLElement) =>
+  container.firstElementChild as HTMLElement;
+const entry = (name: string): HTMLElement => {
+  const node = screen
+    .getAllByText(name)
+    .find((candidate) => !candidate.closest('button'));
+  if (!node) throw new Error(`File entry not found: ${name}`);
+  return node as HTMLElement;
+};
+const input = (container: HTMLElement): HTMLInputElement =>
+  container.querySelector('input') as HTMLInputElement;
+const button = (label: string) => screen.getByRole('button', { name: label });
 
-const makeFolder = (wrap: ReturnType<typeof mount>, name: string) => {
-  button(wrap, 'New Folder').simulate('click');
-  wrap
-    .find('input')
-    .simulate('change', { target: { value: name } })
-    .simulate('keydown', { key: 'Enter' });
-  wrap.update();
+const makeFolder = (container: HTMLElement, name: string) => {
+  fireEvent.click(button('New Folder'));
+  fireEvent.change(input(container), { target: { value: name } });
+  fireEvent.keyDown(input(container), { key: 'Enter' });
 };
 
 describe('FileManager coverage', () => {
   it('opens a text file in the editor window', () => {
-    const { wrap, store } = setup();
+    const { store } = setup();
 
-    entry(wrap, 'about.txt').simulate('dblclick');
-    wrap.update();
+    fireEvent.doubleClick(entry('about.txt'));
 
     expect(store.getState().windows.openedWindows).toHaveLength(1);
     expect(store.getState().windows.openedWindows[0].windowName).toContain(
@@ -59,131 +54,117 @@ describe('FileManager coverage', () => {
   });
 
   it('opens the inline rename editor with F2 and cancels with Escape', () => {
-    const { wrap } = setup();
-    makeFolder(wrap, 'RenameMe');
+    const { container } = setup();
+    makeFolder(container, 'RenameMe');
 
-    entry(wrap, 'RenameMe').simulate('click');
-    root(wrap).simulate('keydown', { key: 'F2' });
-    wrap.update();
+    fireEvent.click(entry('RenameMe'));
+    fireEvent.keyDown(root(container), { key: 'F2' });
 
-    expect(wrap.text()).toContain('Rename to:');
+    expect(container.textContent).toContain('Rename to:');
 
-    wrap.find('input').simulate('keydown', { key: 'Escape' });
-    wrap.update();
+    fireEvent.keyDown(input(container), { key: 'Escape' });
 
-    expect(wrap.text()).not.toContain('Rename to:');
+    expect(container.textContent).not.toContain('Rename to:');
   });
 
   it('opens the new folder editor with Ctrl+Shift+N and cancels', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    root(wrap).simulate('keydown', {
+    fireEvent.keyDown(root(container), {
       key: 'N',
       ctrlKey: true,
       shiftKey: true,
     });
-    wrap.update();
 
-    expect(wrap.text()).toContain('New folder name:');
+    expect(container.textContent).toContain('New folder name:');
 
-    button(wrap, 'Cancel').simulate('click');
-    wrap.update();
+    fireEvent.click(button('Cancel'));
 
-    expect(wrap.text()).not.toContain('New folder name:');
+    expect(container.textContent).not.toContain('New folder name:');
   });
 
   it('deletes a selected empty folder with the Delete key', () => {
-    const { wrap } = setup();
-    makeFolder(wrap, 'DeleteMe');
+    const { container } = setup();
+    makeFolder(container, 'DeleteMe');
 
-    entry(wrap, 'DeleteMe').simulate('click');
-    root(wrap).simulate('keydown', { key: 'Delete' });
-    wrap.update();
+    fireEvent.click(entry('DeleteMe'));
+    fireEvent.keyDown(root(container), { key: 'Delete' });
 
-    expect(wrap.text()).toContain('Deleted: DeleteMe');
+    expect(container.textContent).toContain('Deleted: DeleteMe');
   });
 
   it('reports a cancelled rename when the name is unchanged', () => {
-    const { wrap } = setup();
-    makeFolder(wrap, 'CancelMe');
+    const { container } = setup();
+    makeFolder(container, 'CancelMe');
 
-    entry(wrap, 'CancelMe').simulate('click');
-    button(wrap, 'Rename').simulate('click');
-    wrap.find('input').simulate('keydown', { key: 'Enter' });
-    wrap.update();
+    fireEvent.click(entry('CancelMe'));
+    fireEvent.click(button('Rename'));
+    fireEvent.keyDown(input(container), { key: 'Enter' });
 
-    expect(wrap.text()).toContain('Rename canceled');
+    expect(container.textContent).toContain('Rename canceled');
   });
 
   it('reports a failed create when the folder already exists', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    button(wrap, 'New Folder').simulate('click');
-    wrap
-      .find('input')
-      .simulate('change', { target: { value: 'Projects' } })
-      .simulate('keydown', { key: 'Enter' });
-    wrap.update();
+    fireEvent.click(button('New Folder'));
+    fireEvent.change(input(container), { target: { value: 'Projects' } });
+    fireEvent.keyDown(input(container), { key: 'Enter' });
 
-    expect(wrap.text()).toContain('Create folder failed');
+    expect(container.textContent).toContain('Create folder failed');
   });
 
   it('opens created empty folders and shows the empty state', () => {
-    const { wrap } = setup();
-    makeFolder(wrap, 'EmptyFolder');
+    const { container } = setup();
+    makeFolder(container, 'EmptyFolder');
 
-    entry(wrap, 'EmptyFolder').simulate('dblclick');
-    wrap.update();
+    fireEvent.doubleClick(entry('EmptyFolder'));
 
-    expect(wrap.text()).toContain('Folder is empty');
+    expect(container.textContent).toContain('Folder is empty');
   });
 
   it('navigates up with Backspace and back home with the Home button', () => {
-    const { wrap } = setup('/home/zis3c/Projects');
+    const { container } = setup('/home/zis3c/Projects');
 
-    root(wrap).simulate('keydown', { key: 'Backspace' });
-    wrap.update();
-    expect(pathBar(wrap, '/home/zis3c').length).toBeGreaterThan(0);
+    fireEvent.keyDown(root(container), { key: 'Backspace' });
+    expect(container.textContent).toContain('/home/zis3c');
 
-    button(wrap, 'Home').simulate('click');
-    wrap.update();
-    expect(pathBar(wrap, '/home/zis3c').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByText('Home'));
+    expect(container.textContent).toContain('/home/zis3c');
   });
 
   it('opens the selected item with Enter', () => {
-    const { wrap, store } = setup();
+    const { container, store } = setup();
 
-    entry(wrap, 'about.txt').simulate('click');
-    root(wrap).simulate('keydown', { key: 'Enter' });
-    wrap.update();
+    fireEvent.click(entry('about.txt'));
+    fireEvent.keyDown(root(container), { key: 'Enter' });
 
     expect(store.getState().windows.openedWindows).toHaveLength(1);
   });
 
   it('does not open a file editor when nothing is selected', () => {
-    const { wrap, store } = setup();
+    const { container, store } = setup();
 
-    root(wrap).simulate('keydown', { key: 'Enter' });
-    root(wrap).simulate('keydown', { key: 'Delete' });
-    root(wrap).simulate('keydown', { key: 'F2' });
+    fireEvent.keyDown(root(container), { key: 'Enter' });
+    fireEvent.keyDown(root(container), { key: 'Delete' });
+    fireEvent.keyDown(root(container), { key: 'F2' });
 
     expect(store.getState().windows.openedWindows).toHaveLength(0);
   });
 
   it('keeps the inline editor inactive while it is open', () => {
-    const { wrap } = setup();
+    const { container } = setup();
 
-    root(wrap).simulate('keydown', {
+    fireEvent.keyDown(root(container), {
       key: 'N',
       ctrlKey: true,
       shiftKey: true,
     });
-    wrap.update();
 
     act(() => {
-      root(wrap).simulate('keydown', { key: 'Delete' });
+      fireEvent.keyDown(root(container), { key: 'Delete' });
     });
 
-    expect(wrap.text()).toContain('New folder name:');
+    expect(container.textContent).toContain('New folder name:');
   });
 });

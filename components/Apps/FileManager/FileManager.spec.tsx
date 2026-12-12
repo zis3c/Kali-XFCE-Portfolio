@@ -1,14 +1,22 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../../test/testUtils';
+import { fireEvent, screen } from '@testing-library/react';
+import { renderWithProviders } from '../../../test/testUtils';
 import { resetVfs } from '../../../utils/filesystem';
 import FileManager from './FileManager';
 
 const setup = (startPath?: string) =>
-  mount(withReduxAndStyledProviders(<FileManager startPath={startPath} />));
+  renderWithProviders(<FileManager startPath={startPath} />);
 
-const clickButton = (wrap: ReturnType<typeof mount>, label: string) =>
-  wrap.find('button').filterWhere((n) => n.text() === label);
+const fileEntry = (name: string): HTMLElement => {
+  const entry = screen
+    .getAllByText(name)
+    .find((node) => !node.closest('button'));
+  if (!entry) throw new Error(`File entry not found: ${name}`);
+  return entry as HTMLElement;
+};
+
+const input = (container: HTMLElement): HTMLInputElement =>
+  container.querySelector('input') as HTMLInputElement;
 
 describe('FileManager', () => {
   beforeEach(() => {
@@ -16,132 +24,85 @@ describe('FileManager', () => {
   });
 
   it('lists the home directory contents', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    expect(wrap.text()).toContain('about.txt');
-    expect(wrap.text()).toContain('Documents');
-    expect(wrap.text()).toContain('items');
+    expect(container.textContent).toContain('about.txt');
+    expect(container.textContent).toContain('Documents');
+    expect(container.textContent).toContain('items');
   });
 
   it('navigates using the sidebar', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    wrap
-      .find('button')
-      .filterWhere((n) => n.text() === 'Documents')
-      .simulate('click');
+    fireEvent.click(screen.getByRole('button', { name: 'Documents' }));
 
-    expect(
-      wrap.find('div').filterWhere((n) => n.text() === '/home/zis3c/Documents')
-        .length
-    ).toBeGreaterThan(0);
+    expect(container.textContent).toContain('/home/zis3c/Documents');
   });
 
   it('creates a new folder from the toolbar', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    clickButton(wrap, 'New Folder').simulate('click');
-    const input = wrap.find('input').simulate('change', {
-      target: { value: 'Notes' },
-    });
-    input.simulate('keydown', { key: 'Enter' });
-    wrap.update();
+    fireEvent.click(screen.getByRole('button', { name: 'New Folder' }));
+    fireEvent.change(input(container), { target: { value: 'Notes' } });
+    fireEvent.keyDown(input(container), { key: 'Enter' });
 
-    expect(wrap.text()).toContain('Folder created: Notes');
-    expect(wrap.text()).toContain('Notes');
+    expect(container.textContent).toContain('Folder created: Notes');
+    expect(container.textContent).toContain('Notes');
   });
 
   it('rejects an empty folder name', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    clickButton(wrap, 'New Folder').simulate('click');
-    wrap
-      .find('input')
-      .simulate('change', { target: { value: '   ' } })
-      .simulate('keydown', { key: 'Enter' });
-    wrap.update();
+    fireEvent.click(screen.getByRole('button', { name: 'New Folder' }));
+    fireEvent.change(input(container), { target: { value: '   ' } });
+    fireEvent.keyDown(input(container), { key: 'Enter' });
 
-    expect(wrap.text()).toContain('Folder name cannot be empty');
+    expect(container.textContent).toContain('Folder name cannot be empty');
   });
 
   it('renames a selected file', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    wrap
-      .find('div')
-      .filterWhere((n) => n.text() === 'about.txt')
-      .first()
-      .simulate('click');
-    clickButton(wrap, 'Rename').simulate('click');
-    wrap
-      .find('input')
-      .simulate('change', { target: { value: 'profile.txt' } })
-      .simulate('keydown', { key: 'Enter' });
-    wrap.update();
+    fireEvent.click(fileEntry('about.txt'));
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    fireEvent.change(input(container), { target: { value: 'profile.txt' } });
+    fireEvent.keyDown(input(container), { key: 'Enter' });
 
-    expect(wrap.text()).toContain('Renamed to: profile.txt');
-    expect(wrap.text()).toContain('profile.txt');
+    expect(container.textContent).toContain('Renamed to: profile.txt');
+    expect(container.textContent).toContain('profile.txt');
   });
 
   it('deletes an empty folder', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    clickButton(wrap, 'New Folder').simulate('click');
-    wrap
-      .find('input')
-      .simulate('change', { target: { value: 'Temp' } })
-      .simulate('keydown', { key: 'Enter' });
+    fireEvent.click(screen.getByRole('button', { name: 'New Folder' }));
+    fireEvent.change(input(container), { target: { value: 'Temp' } });
+    fireEvent.keyDown(input(container), { key: 'Enter' });
 
-    wrap
-      .find('div')
-      .filterWhere((n) => n.text() === 'Temp')
-      .first()
-      .simulate('click');
-    clickButton(wrap, 'Delete').simulate('click');
-    wrap.update();
+    fireEvent.click(fileEntry('Temp'));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
-    expect(wrap.text()).toContain('Deleted: Temp');
+    expect(container.textContent).toContain('Deleted: Temp');
   });
 
   it('protects non-empty folders from deletion', () => {
-    const wrap = setup('/home/zis3c');
+    const { container } = setup('/home/zis3c');
 
-    wrap
-      .find('div')
-      .filterWhere((n) => n.text() === 'Projects')
-      .first()
-      .simulate('click');
-    wrap
-      .find('div')
-      .filterWhere((n) => n.text() === 'Projects')
-      .first()
-      .simulate('dblclick');
-    wrap.update();
+    fireEvent.click(fileEntry('Projects'));
+    fireEvent.doubleClick(fileEntry('Projects'));
 
-    const folder = wrap
-      .find('div')
-      .filterWhere((n) => n.text() === 'CloudSentinel')
-      .first();
-    folder.simulate('click');
-    clickButton(wrap, 'Delete').simulate('click');
-    wrap.update();
+    fireEvent.click(fileEntry('CloudSentinel'));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
-    expect(wrap.text()).toContain('Delete failed');
+    expect(container.textContent).toContain('Delete failed');
   });
 
   it('goes back after navigating', () => {
-    const wrap = setup();
+    const { container } = setup();
 
-    wrap
-      .find('button')
-      .filterWhere((n) => n.text() === 'Documents')
-      .simulate('click');
-    wrap
-      .find('button')
-      .filterWhere((n) => n.prop('title') === 'Go back')
-      .simulate('click');
-    wrap.update();
+    fireEvent.click(screen.getByRole('button', { name: 'Documents' }));
+    fireEvent.click(screen.getByTitle('Go back'));
 
-    expect(wrap.text()).toContain('/home/zis3c');
+    expect(container.textContent).toContain('/home/zis3c');
   });
 });

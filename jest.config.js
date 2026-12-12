@@ -33,8 +33,8 @@ module.exports = {
       statements: 92,
     },
   },
-  // Enzyme stays here as a compatibility layer for the existing component specs.
-  setupFiles: ['<rootDir>/enzyme.js', '<rootDir>/test/polyfills.js'],
+  setupFiles: ['<rootDir>/test/polyfills.js'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testPathIgnorePatterns: [
     '/.next/',
     '/node_modules/',

@@ -1,5 +1,5 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { fireEvent, render } from '@testing-library/react';
 import { storeFactory } from '../../test/testUtils';
 import { mockReduxStore } from '../../test/mockReduxStore';
 import { Provider } from 'react-redux';
@@ -7,10 +7,11 @@ import { ThemeProvider } from 'styled-components';
 import { useSystemDesign } from '../../design-system/useSystemDesign';
 import DesktopButton from './DesktopButton';
 import * as Styled from './DesktopButton.styles';
+import { queryStyled } from '../../test/testUtils';
 
 const { darkTheme } = useSystemDesign();
 
-const render = (
+const renderButton = (
   overrides: Partial<React.ComponentProps<typeof DesktopButton>> = {}
 ) => {
   const store = storeFactory(mockReduxStore);
@@ -23,45 +24,48 @@ const render = (
     action: null,
     ...overrides,
   };
-  const wrap = mount(
+  const result = render(
     <ThemeProvider theme={darkTheme}>
       <Provider store={store}>
         <DesktopButton {...props} />
       </Provider>
     </ThemeProvider>
   );
-  return { wrap, props, store };
+  return { ...result, props, store };
 };
+
+const getButton = (container: HTMLElement) =>
+  queryStyled(container, Styled.ButtonContainer) as Element;
 
 describe('DesktopButton', () => {
   it('renders a Kali SVG icon by identifier', () => {
-    const { wrap } = render();
-    expect(wrap.find('svg').length).toBeGreaterThan(0);
-    expect(wrap.text()).toContain('Terminal');
+    const { container } = renderButton();
+    expect(container.querySelectorAll('svg').length).toBeGreaterThan(0);
+    expect(container.textContent).toContain('Terminal');
   });
 
   it('renders a custom action on click for non-desktop variants', () => {
     const action = jest.fn();
-    const { wrap } = render({ variant: 'pinnedApp', action });
+    const { container } = renderButton({ variant: 'pinnedApp', action });
 
-    wrap.find(Styled.ButtonContainer).simulate('click');
+    fireEvent.click(getButton(container));
 
     expect(action).toHaveBeenCalledTimes(1);
   });
 
   it('calls onSelect for single click on desktop icons', () => {
     const onSelect = jest.fn();
-    const { wrap } = render({ onSelect });
+    const { container } = renderButton({ onSelect });
 
-    wrap.find(Styled.ButtonContainer).simulate('click');
+    fireEvent.click(getButton(container));
 
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
   it('opens a window on double click when no action is provided', () => {
-    const { wrap, store } = render();
+    const { container, store } = renderButton();
 
-    wrap.find(Styled.ButtonContainer).simulate('dblclick');
+    fireEvent.doubleClick(getButton(container));
 
     const windows = store.getState().windows.openedWindows;
     expect(windows).toHaveLength(1);
@@ -69,12 +73,12 @@ describe('DesktopButton', () => {
   });
 
   it('normalizes file manager windows to a stable window name', () => {
-    const { wrap, store } = render({
+    const { container, store } = renderButton({
       iconSrc: 'KALI_FILEMANAGER',
       text: 'Files',
     });
 
-    wrap.find(Styled.ButtonContainer).simulate('dblclick');
+    fireEvent.doubleClick(getButton(container));
 
     expect(store.getState().windows.openedWindows[0].windowName).toBe(
       'File Manager'
@@ -82,22 +86,20 @@ describe('DesktopButton', () => {
   });
 
   it('opens the desktop context menu on right click', () => {
-    const { wrap } = render();
+    const { container } = renderButton();
 
-    wrap.find(Styled.ButtonContainer).simulate('contextmenu', {
-      preventDefault: jest.fn(),
-      stopPropagation: jest.fn(),
-    });
+    fireEvent.contextMenu(getButton(container));
 
-    expect(wrap.text()).toContain('Terminal');
+    expect(container.textContent).toContain('Terminal');
+    expect(container.textContent).toContain('Open');
   });
 
   it('renders recommended app details', () => {
-    const { wrap } = render({
+    const { container } = renderButton({
       variant: 'recommendedApp',
       details: 'Command line',
     });
 
-    expect(wrap.text()).toContain('Command line');
+    expect(container.textContent).toContain('Command line');
   });
 });

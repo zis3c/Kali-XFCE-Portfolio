@@ -1,33 +1,28 @@
-import { mount } from 'enzyme';
 import React from 'react';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
+import { queryStyled, renderWithProviders } from '../../test/testUtils';
 import TimePanel from './TimePanel';
-import Clock from '../Clock/Clock';
+import * as ClockStyled from '../Clock/Clock.styles';
 import * as Styled from './TimePanel.styles';
 
-/**
- * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
- */
-const setup = () => {
-  return mount(withReduxAndStyledProviders(<TimePanel />));
-};
-
 describe('Time Panel', () => {
-  const wrap = setup();
+  const setup = () => renderWithProviders(<TimePanel />);
 
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+    expect(container.firstChild).not.toBeNull();
   });
 
   it('should render clock', () => {
-    const clock = wrap.find(Clock);
-    expect(clock.length).toBe(1);
+    const { container } = setup();
+    const clock = queryStyled(container, ClockStyled.Time);
+    expect(clock).not.toBeNull();
+    expect(clock).toHaveTextContent(/\d{1,2}:\d{2}/);
   });
 
   it('should render date text', () => {
-    const dateText = wrap.find(Styled.DateText);
-    expect(dateText.length).toBe(1);
+    const { container } = setup();
+    const dateText = queryStyled(container, Styled.DateText);
+    expect(dateText).not.toBeNull();
+    expect(dateText).toHaveTextContent(/\d{2} \w{3}/);
   });
 });

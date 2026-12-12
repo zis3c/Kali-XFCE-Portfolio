@@ -1,14 +1,11 @@
-import { shallow } from 'enzyme';
 import React from 'react';
+import { render } from '@testing-library/react';
 import Loader from './Loader';
+import { queryStyled } from '../../test/testUtils';
 import * as Styled from './Loader.styles';
 
-/**
- * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
- */
 const setup = () => {
-  return shallow(
+  return render(
     <Loader
       isOnScreen={true}
       loadingDuration={500}
@@ -18,19 +15,17 @@ const setup = () => {
 };
 
 describe('Loader component', () => {
-  const wrap = setup();
-
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+    expect(container).toBeInTheDocument();
   });
 
   it('should render container', () => {
-    const container = wrap.find(Styled.Container);
-    expect(container.length).toBe(1);
+    const { container } = setup();
+    expect(queryStyled(container, Styled.Container)).not.toBeNull();
   });
   it('should render boot screen', () => {
-    const bootScreen = wrap.find(Styled.BootScreen);
-    expect(bootScreen.length).toBe(1);
+    const { container } = setup();
+    expect(queryStyled(container, Styled.BootScreen)).not.toBeNull();
   });
 });

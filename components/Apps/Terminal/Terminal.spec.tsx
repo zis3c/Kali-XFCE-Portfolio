@@ -1,21 +1,20 @@
-import { shallow } from 'enzyme';
 import React from 'react';
+import { renderWithProviders } from '../../../test/testUtils';
 import Terminal from './Terminal';
-import { withReduxAndStyledProviders } from '../../../test/testUtils';
+import * as Styled from './Terminal.styles';
+import { queryStyled } from '../../../test/testUtils';
 
 /**
  * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
+ * @returns {RenderResult} RTL render result
  */
-const setup = () => {
-  return shallow(withReduxAndStyledProviders(<Terminal />));
-};
+const setup = () => renderWithProviders(<Terminal />);
 
 describe('Terminal', () => {
-  const wrap = setup();
-
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+
+    expect(container).toBeTruthy();
+    expect(queryStyled(container, Styled.Input)).not.toBeNull();
   });
 });

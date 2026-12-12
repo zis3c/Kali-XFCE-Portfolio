@@ -1,28 +1,35 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import { act } from 'react';
-import { withReduxAndStyledProviders } from '../../../test/testUtils';
+import { fireEvent } from '@testing-library/react';
+import {
+  queryStyled,
+  queryStyledAll,
+  renderWithProviders,
+} from '../../../test/testUtils';
 import Terminal from './Terminal';
 import * as Styled from './Terminal.styles';
 
+let container: HTMLElement;
+
 const setup = () => {
   window.localStorage.clear();
-  return mount(withReduxAndStyledProviders(<Terminal />));
+  container = renderWithProviders(<Terminal />).container;
+  return container;
 };
 
-const submit = async (
-  wrap: ReturnType<typeof mount>,
-  value: string,
-  advanceMs = 400
-) => {
-  wrap.find(Styled.Input).simulate('change', { target: { value } });
+const input = (): HTMLInputElement =>
+  queryStyled(container, Styled.Input) as HTMLInputElement;
+const form = (): HTMLFormElement =>
+  container.querySelector('form') as HTMLFormElement;
+
+const submit = async (value: string, advanceMs = 400) => {
+  fireEvent.change(input(), { target: { value } });
   await act(async () => {
-    wrap.find('form').simulate('submit', { preventDefault: jest.fn() });
+    fireEvent.submit(form());
     jest.advanceTimersByTime(advanceMs);
     await Promise.resolve();
     await Promise.resolve();
   });
-  wrap.update();
 };
 
 describe('Terminal behavior', () => {
@@ -39,123 +46,113 @@ describe('Terminal behavior', () => {
   });
 
   it('shows the boot banner', () => {
-    const wrap = setup();
+    setup();
 
-    expect(wrap.text()).toContain('Last login');
-    expect(wrap.text()).toContain("Type 'help' for available commands.");
-    expect(wrap.text()).toContain('zis3c@kali');
+    expect(container.textContent).toContain('Last login');
+    expect(container.textContent).toContain(
+      "Type 'help' for available commands."
+    );
+    expect(container.textContent).toContain('zis3c@kali');
   });
 
   it('runs whoami', async () => {
-    const wrap = setup();
+    setup();
 
-    await submit(wrap, 'whoami');
+    await submit('whoami');
 
-    expect(wrap.text()).toContain('zis3c');
+    expect(container.textContent).toContain('zis3c');
   });
 
   it('runs an unknown command and reports an error', async () => {
-    const wrap = setup();
+    setup();
 
-    await submit(wrap, 'definitely-not-a-command');
+    await submit('definitely-not-a-command');
 
-    expect(wrap.text()).toContain('definitely-not-a-command');
+    expect(container.textContent).toContain('definitely-not-a-command');
   });
 
   it('clears the screen with the clear command', async () => {
-    const wrap = setup();
-    expect(wrap.text()).toContain('Last login');
+    setup();
+    expect(container.textContent).toContain('Last login');
 
-    await submit(wrap, 'clear');
+    await submit('clear');
 
-    expect(wrap.text()).not.toContain('Last login');
+    expect(container.textContent).not.toContain('Last login');
   });
 
   it('autocompletes a command with Tab', () => {
-    const wrap = setup();
+    setup();
 
-    wrap.find(Styled.Input).simulate('change', { target: { value: 'whoam' } });
-    wrap
-      .find(Styled.Input)
-      .simulate('keydown', { key: 'Tab', preventDefault: jest.fn() });
+    fireEvent.change(input(), { target: { value: 'whoam' } });
+    fireEvent.keyDown(input(), { key: 'Tab' });
 
-    expect(wrap.find(Styled.Input).prop('value')).toBe('whoami ');
+    expect(input().value).toBe('whoami ');
   });
 
   it('clears the screen with Ctrl+L', () => {
-    const wrap = setup();
+    setup();
 
-    wrap.find(Styled.Input).simulate('keydown', {
-      key: 'l',
-      ctrlKey: true,
-      preventDefault: jest.fn(),
-    });
+    fireEvent.keyDown(input(), { key: 'l', ctrlKey: true });
 
-    expect(wrap.text()).not.toContain('Last login');
+    expect(container.textContent).not.toContain('Last login');
   });
 
   it('switches terminal themes', () => {
-    const wrap = setup();
+    setup();
 
-    wrap
-      .find(Styled.ThemeSelect)
-      .simulate('change', { target: { value: 'Green Phosphor' } });
+    fireEvent.change(queryStyled(container, Styled.ThemeSelect) as Element, {
+      target: { value: 'Green Phosphor' },
+    });
 
-    expect(wrap.find(Styled.ThemeSelect).prop('value')).toBe('Green Phosphor');
+    expect(
+      (queryStyled(container, Styled.ThemeSelect) as HTMLSelectElement).value
+    ).toBe('Green Phosphor');
   });
 
   it('adds a new tab', () => {
-    const wrap = setup();
+    setup();
 
-    wrap.find(Styled.AddTabButton).simulate('click');
-    wrap.update();
+    fireEvent.click(
+      queryStyled(container, Styled.AddTabButton) as HTMLButtonElement
+    );
 
-    expect(wrap.find(Styled.TabButton)).toHaveLength(2);
+    expect(queryStyledAll(container, Styled.TabButton)).toHaveLength(2);
   });
 
   it('enters a root shell with the sudo password and exits', async () => {
-    const wrap = setup();
+    setup();
 
-    await submit(wrap, 'sudo');
-    expect(wrap.text()).toContain('[sudo] password for zis3c');
+    await submit('sudo');
+    expect(container.textContent).toContain('[sudo] password for zis3c');
 
     ['1', '2', '3', '4'].forEach((key) => {
-      wrap.find(Styled.Input).simulate('keydown', {
-        key,
-        preventDefault: jest.fn(),
-      });
+      fireEvent.keyDown(input(), { key });
     });
 
-    await submit(wrap, '', 400);
-    expect(wrap.text()).toContain('root shell activated');
+    await submit('', 400);
+    expect(container.textContent).toContain('root shell activated');
 
-    await submit(wrap, 'exit');
-    expect(wrap.text()).toContain('logout');
+    await submit('exit');
+    expect(container.textContent).toContain('logout');
   });
 
   it('recalls previous commands with the arrow keys', async () => {
-    const wrap = setup();
+    setup();
 
-    await submit(wrap, 'whoami');
+    await submit('whoami');
 
-    wrap
-      .find(Styled.Input)
-      .simulate('keydown', { key: 'ArrowUp', preventDefault: jest.fn() });
+    fireEvent.keyDown(input(), { key: 'ArrowUp' });
 
-    expect(wrap.find(Styled.Input).prop('value')).toBe('whoami');
+    expect(input().value).toBe('whoami');
   });
 
   it('cancels the current line with Ctrl+C', () => {
-    const wrap = setup();
+    setup();
 
-    wrap.find(Styled.Input).simulate('change', { target: { value: 'ls' } });
-    wrap.find(Styled.Input).simulate('keydown', {
-      key: 'c',
-      ctrlKey: true,
-      preventDefault: jest.fn(),
-    });
+    fireEvent.change(input(), { target: { value: 'ls' } });
+    fireEvent.keyDown(input(), { key: 'c', ctrlKey: true });
 
-    expect(wrap.find(Styled.Input).prop('value')).toBe('');
-    expect(wrap.text()).toContain('ls^C');
+    expect(input().value).toBe('');
+    expect(container.textContent).toContain('ls^C');
   });
 });

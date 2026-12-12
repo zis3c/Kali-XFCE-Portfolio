@@ -1,7 +1,8 @@
-import { mount } from 'enzyme';
 import React, { act } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import ScrollToTopButton from './ScrollToTopButton';
 import * as Styled from './PortfolioMode.styles';
+import { queryStyled } from '../../test/testUtils';
 
 describe('ScrollToTopButton', () => {
   beforeEach(() => {
@@ -18,15 +19,21 @@ describe('ScrollToTopButton', () => {
   });
 
   it('renders button with scroll-to-top aria-label and icon', () => {
-    const wrap = mount(<ScrollToTopButton themeMode="terminal" />);
-    const btn = wrap.find(Styled.ScrollToTopFab);
-    expect(btn.length).toBe(1);
-    expect(btn.prop('aria-label')).toBe('Scroll to top');
+    const { container } = render(<ScrollToTopButton themeMode="terminal" />);
+    const btn = queryStyled(container, Styled.ScrollToTopFab);
+    expect(btn).not.toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Scroll to top' })
+    ).toBeInTheDocument();
+    expect(btn?.querySelector('svg')).not.toBeNull();
   });
 
   it('becomes visible when window scrolls beyond 300px', () => {
-    const wrap = mount(<ScrollToTopButton themeMode="terminal" />);
-    expect(wrap.find(Styled.ScrollToTopFab).prop('$visible')).toBe(false);
+    const { container } = render(<ScrollToTopButton themeMode="terminal" />);
+    const initialClass = queryStyled(
+      container,
+      Styled.ScrollToTopFab
+    )?.className;
 
     act(() => {
       Object.defineProperty(window, 'scrollY', {
@@ -36,14 +43,17 @@ describe('ScrollToTopButton', () => {
       });
       window.dispatchEvent(new Event('scroll'));
     });
-    wrap.update();
 
-    expect(wrap.find(Styled.ScrollToTopFab).prop('$visible')).toBe(true);
+    const scrolledClass = queryStyled(
+      container,
+      Styled.ScrollToTopFab
+    )?.className;
+    expect(scrolledClass).not.toBe(initialClass);
   });
 
   it('calls window.scrollTo on click', () => {
-    const wrap = mount(<ScrollToTopButton themeMode="paper" />);
-    wrap.find(Styled.ScrollToTopFab).simulate('click');
+    render(<ScrollToTopButton themeMode="paper" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Scroll to top' }));
     expect(window.scrollTo).toHaveBeenCalledWith({
       top: 0,
       behavior: 'smooth',
@@ -52,8 +62,8 @@ describe('ScrollToTopButton', () => {
 
   it('cleans up scroll listener on unmount', () => {
     const removeSpy = jest.spyOn(window, 'removeEventListener');
-    const wrap = mount(<ScrollToTopButton themeMode="terminal" />);
-    wrap.unmount();
+    const { unmount } = render(<ScrollToTopButton themeMode="terminal" />);
+    unmount();
     expect(removeSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
     removeSpy.mockRestore();
   });

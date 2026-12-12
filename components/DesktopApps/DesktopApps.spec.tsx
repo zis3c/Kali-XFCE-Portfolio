@@ -1,32 +1,30 @@
-import { mount } from 'enzyme';
 import React from 'react';
 import DesktopApps from './DesktopApps';
 import * as Styled from './DesktopApps.styles';
-import DesktopButton from '../DesktopButton/DesktopButton';
-import { withReduxAndStyledProviders } from '../../test/testUtils';
-
-/**
- * Setup function for the component
- * @returns {JSX.Element} ShallowWrapper
- */
-const setup = () => {
-  return mount(withReduxAndStyledProviders(<DesktopApps />));
-};
+import * as ButtonStyled from '../DesktopButton/DesktopButton.styles';
+import {
+  queryStyled,
+  queryStyledAll,
+  renderWithProviders,
+} from '../../test/testUtils';
 
 describe('DesktopApps', () => {
-  const wrap = setup();
+  const setup = () => renderWithProviders(<DesktopApps />);
 
   it('should render without throwing an error', () => {
-    expect(wrap);
-    expect(wrap.length).toBe(1);
+    const { container } = setup();
+    expect(container.firstChild).not.toBeNull();
+    expect(queryStyled(container, Styled.DesktopContainer)).toBeInTheDocument();
   });
 
   it('should render list with apps', () => {
-    const list = wrap.find(Styled.DesktopContainer);
+    const { container } = setup();
+    const list = queryStyledAll(container, Styled.DesktopContainer);
     expect(list.length).toBe(1);
   });
   it('should render correct number of desktop apps', () => {
-    const desktopApps = wrap.find(DesktopButton);
+    const { container } = setup();
+    const desktopApps = queryStyledAll(container, ButtonStyled.ButtonContainer);
     expect(desktopApps.length).toBe(6);
   });
 });

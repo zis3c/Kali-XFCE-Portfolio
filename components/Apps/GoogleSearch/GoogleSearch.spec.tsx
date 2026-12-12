@@ -1,83 +1,88 @@
-import { mount } from 'enzyme';
 import React from 'react';
+import { fireEvent, screen } from '@testing-library/react';
+import { renderWithProviders } from '../../../test/testUtils';
 import GoogleSearch from './GoogleSearch';
 
-const frameSrc = (wrap: ReturnType<typeof mount>): string =>
-  wrap.find('iframe').prop('src') as string;
+const setup = (searchQuery?: string) => {
+  const { container } = renderWithProviders(
+    <GoogleSearch searchQuery={searchQuery} />
+  );
+  const input = (): HTMLInputElement =>
+    container.querySelector('input') as HTMLInputElement;
+  const frameSrc = (): string | null =>
+    (container.querySelector('iframe') as HTMLIFrameElement).getAttribute(
+      'src'
+    );
+  const navButtons = (): HTMLElement[] =>
+    Array.from(container.querySelectorAll('button')).filter((node) =>
+      /^[<>]$/.test(node.textContent || '')
+    );
+  return { container, input, frameSrc, navButtons };
+};
 
 describe('GoogleSearch', () => {
   it('loads the Google homepage by default', () => {
-    const wrap = mount(<GoogleSearch />);
+    const { frameSrc } = setup();
 
-    expect(frameSrc(wrap)).toBe('https://www.google.com/webhp?igu=1');
+    expect(frameSrc()).toBe('https://www.google.com/webhp?igu=1');
   });
 
   it('builds a search URL from the initial query', () => {
-    const wrap = mount(<GoogleSearch searchQuery="kali linux" />);
+    const { frameSrc } = setup('kali linux');
 
-    expect(frameSrc(wrap)).toBe('https://www.google.com/search?q=kali%20linux');
+    expect(frameSrc()).toBe('https://www.google.com/search?q=kali%20linux');
   });
 
   it('navigates to a typed URL on Enter', () => {
-    const wrap = mount(<GoogleSearch />);
-    const input = wrap.find('input');
+    const { input, frameSrc } = setup();
 
-    input.simulate('change', { target: { value: 'example.com' } });
-    input.simulate('keydown', { key: 'Enter' });
+    fireEvent.change(input(), { target: { value: 'example.com' } });
+    fireEvent.keyDown(input(), { key: 'Enter' });
 
-    expect(frameSrc(wrap)).toBe('https://example.com');
+    expect(frameSrc()).toBe('https://example.com');
   });
 
   it('turns free text into a Google search', () => {
-    const wrap = mount(<GoogleSearch />);
-    const input = wrap.find('input');
+    const { input, frameSrc } = setup();
 
-    input.simulate('change', { target: { value: 'nmap cheatsheet' } });
-    input.simulate('keydown', { key: 'Enter' });
+    fireEvent.change(input(), { target: { value: 'nmap cheatsheet' } });
+    fireEvent.keyDown(input(), { key: 'Enter' });
 
-    expect(frameSrc(wrap)).toBe(
+    expect(frameSrc()).toBe(
       'https://www.google.com/search?q=nmap%20cheatsheet'
     );
   });
 
   it('navigates with the Go button', () => {
-    const wrap = mount(<GoogleSearch />);
-    const input = wrap.find('input');
+    const { input, frameSrc } = setup();
 
-    input.simulate('change', { target: { value: 'https://kali.org' } });
-    wrap
-      .find('button')
-      .filterWhere((n) => n.text() === 'Go')
-      .simulate('click');
+    fireEvent.change(input(), { target: { value: 'https://kali.org' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Go' }));
 
-    expect(frameSrc(wrap)).toBe('https://kali.org');
+    expect(frameSrc()).toBe('https://kali.org');
   });
 
   it('supports back and forward navigation', () => {
-    const wrap = mount(<GoogleSearch />);
-    const input = wrap.find('input');
-    const nav = () =>
-      wrap.find('button').filterWhere((n) => /^[<>]$/.test(n.text()));
+    const { input, frameSrc, navButtons } = setup();
 
-    input.simulate('change', { target: { value: 'example.com' } });
-    input.simulate('keydown', { key: 'Enter' });
-    expect(frameSrc(wrap)).toBe('https://example.com');
+    fireEvent.change(input(), { target: { value: 'example.com' } });
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(frameSrc()).toBe('https://example.com');
 
-    nav().at(0).simulate('click');
-    expect(frameSrc(wrap)).toBe('https://www.google.com/webhp?igu=1');
+    fireEvent.click(navButtons()[0]);
+    expect(frameSrc()).toBe('https://www.google.com/webhp?igu=1');
 
-    nav().at(1).simulate('click');
-    expect(frameSrc(wrap)).toBe('https://example.com');
+    fireEvent.click(navButtons()[1]);
+    expect(frameSrc()).toBe('https://example.com');
   });
 
   it('shows history suggestions while typing', () => {
-    const wrap = mount(<GoogleSearch />);
-    const input = wrap.find('input');
+    const { container, input } = setup();
 
-    input.simulate('change', { target: { value: 'example.com' } });
-    input.simulate('keydown', { key: 'Enter' });
-    input.simulate('focus');
+    fireEvent.change(input(), { target: { value: 'example.com' } });
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    fireEvent.focus(input());
 
-    expect(wrap.text()).toContain('https://example.com');
+    expect(container.textContent).toContain('https://example.com');
   });
 });
