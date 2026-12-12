@@ -54,18 +54,24 @@ vulnerabilities. `audit-allowlist.json` holds temporary exceptions with a
 reason and a review date; it is currently empty.
 
 The production tree is on Next.js 16.4.6. Overrides pin Next's nested `postcss`
-to the patched 8.5.x line, `minimatch` under TypeScript ESLint to 11.0.x, and
-`@tootallnate/once` to 2.0.1.
+to the patched 8.5.x line, `minimatch` under TypeScript ESLint to 11.0.x,
+`ws` (via jsdom) to 7.5.14, and `@tootallnate/once` to 2.0.1.
 
 Storybook 6 was removed because it was not used by the app, CI, or deployment
 and pulled in the vulnerable webpack/tar/postcss toolchain.
 
 No high, critical, or moderate production advisories remain.
 
+Two moderate advisories stay open in development-only transitive packages:
+`glob` (Jest 27, commitizen) and `css-what` (Enzyme via Cheerio). Their patched
+versions require breaking toolchain upgrades, so they are accepted until Jest
+and Enzyme are migrated.
+
 When the review date passes, the audit script fails until the allowlist is
 reviewed and renewed.
 
-Dependabot opens weekly npm and GitHub Actions updates.
+Dependabot opens monthly GitHub Actions updates; npm version updates are
+disabled, while security updates remain enabled.
 
 ## CI jobs
 
