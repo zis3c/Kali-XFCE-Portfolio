@@ -18,5 +18,6 @@ describe('logConsoleBanner', () => {
     expect(logSpy.mock.calls[0][0]).toContain(
       'github.com/zis3c/Kali-XFCE-Portfolio'
     );
+    expect(logSpy.mock.calls[0][0]).toContain('commit:');
   });
 });
