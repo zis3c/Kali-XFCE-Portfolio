@@ -44,7 +44,7 @@ module.exports = {
     '/.storybook/',
   ],
   testRegex: '(/__test__/.*|\\.(test|spec))\\.(ts|tsx|js)$',
-  testURL: 'http://localhost',
+  testEnvironmentOptions: { url: 'http://localhost' },
   testEnvironment: 'jsdom',
   testTimeout: 15000,
   moduleFileExtensions: ['ts', 'tsx', 'js', 'json'],

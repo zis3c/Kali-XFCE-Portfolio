@@ -47,8 +47,8 @@ const Card = styled.div<{ $themeMode: SimpleTheme }>`
       ? '0 24px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05)'
       : '0 24px 60px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04)'};
   animation: ${popIn} 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter',
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
 `;
 
 const HeaderRow = styled.div`

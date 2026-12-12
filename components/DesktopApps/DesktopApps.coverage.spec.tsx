@@ -39,7 +39,7 @@ const mouse = (target: unknown, currentTarget: unknown) =>
     clientY: 20,
     stopPropagation: jest.fn(),
     ctrlKey: false,
-  } as unknown as React.MouseEvent<HTMLDivElement>);
+  }) as unknown as React.MouseEvent<HTMLDivElement>;
 
 describe('DesktopApps coverage', () => {
   it('sorts icons by name and date', () => {

@@ -67,8 +67,8 @@ export const SpinnerMeta = styled.div`
 
   h2 {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-      sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 16px;
     font-weight: 600;
     color: #fafafa;
@@ -76,8 +76,8 @@ export const SpinnerMeta = styled.div`
 
   p {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-      sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 12.5px;
     color: #a1a1aa;
   }

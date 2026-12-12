@@ -90,8 +90,7 @@ const DesktopButton = ({
     }
     if (React.isValidElement(willOpenWindowWith)) {
       const elementType = willOpenWindowWith.type as
-        | { name?: string; displayName?: string }
-        | string;
+        { name?: string; displayName?: string } | string;
       if (typeof elementType !== 'string') {
         const compName = elementType.displayName || elementType.name || '';
         return compName === 'FileManager';

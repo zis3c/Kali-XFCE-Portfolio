@@ -36,7 +36,7 @@ const ContextMenuItem = ({
   const isHovering = useHover(containerRef);
 
   const handleClick = () => {
-    action && action(appName ?? '');
+    if (action) action(appName ?? '');
   };
 
   return (

@@ -24,7 +24,7 @@ const makeState = (overrides: Partial<State['ui']> = {}): State =>
       isInNightLightMode: false,
       ...overrides,
     },
-  } as unknown as State);
+  }) as unknown as State;
 
 describe('ui action creators', () => {
   it('changeTheme dispatches and persists the next theme', () => {

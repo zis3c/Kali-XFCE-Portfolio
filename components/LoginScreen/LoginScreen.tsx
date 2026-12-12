@@ -188,7 +188,8 @@ const Wallpaper = styled.div`
 const Backdrop = styled.div`
   position: absolute;
   inset: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       ellipse at center,
       rgba(10, 14, 19, 0.25) 0%,
       rgba(10, 14, 19, 0.58) 60%,
@@ -252,7 +253,8 @@ const LoginPanel = styled.div`
   padding: 22px 24px 18px;
   background: linear-gradient(180deg, #262d35 0%, #1f252c 100%);
   border: 1px solid rgba(10, 12, 15, 0.9);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48),
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 `;
 

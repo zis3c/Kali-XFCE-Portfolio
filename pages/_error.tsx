@@ -59,7 +59,8 @@ const Shell = styled.main`
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 20% 20%,
       rgba(91, 105, 116, 0.22),
       transparent 30%

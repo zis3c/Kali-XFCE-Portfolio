@@ -29,8 +29,8 @@ describe('AppContextMenu', () => {
     expect(wrap.length).toBe(1);
   });
 
-  it('should render all 8 context menu items', () => {
+  it('should render the working context menu items', () => {
     const menuItem = wrap.find(ContextMenuItem);
-    expect(menuItem.length).toBe(8);
+    expect(menuItem.length).toBe(4);
   });
 });

@@ -577,7 +577,7 @@ const PROJECT_FILTERS = [
   'Web',
   'Research',
 ] as const;
-type ProjectFilter = typeof PROJECT_FILTERS[number];
+type ProjectFilter = (typeof PROJECT_FILTERS)[number];
 type SimpleTheme = 'terminal' | 'paper';
 
 export interface CtfCompetition {

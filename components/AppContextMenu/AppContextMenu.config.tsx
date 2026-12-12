@@ -3,13 +3,9 @@ import React, { ReactNode } from 'react';
 import { IContextMenuItem } from '../ContextMenuItem/ContextMenuItem';
 import {
   FiExternalLink,
-  FiCopy,
   FiFolderPlus,
-  FiStar,
   FiTrash2,
   FiTrello,
-  FiInfo,
-  FiEdit,
 } from 'react-icons/fi';
 import Terminal from '../Apps/Terminal/Terminal';
 
@@ -81,41 +77,16 @@ export const useAppContextMenuConfig = ({
     },
     {
       id: 3,
-      text: 'Cut',
-      action: null,
-      withIcon: <FiEdit className={'icon'} />,
-    },
-    {
-      id: 4,
-      text: 'Copy',
-      action: null,
-      withIcon: <FiCopy className={'icon'} />,
-    },
-    {
-      id: 5,
       text: 'Move to Trash',
       action: (appName: string) => handleDeleteApp(appName),
       withIcon: <FiTrash2 className={'icon'} />,
       withUnderline: true,
     },
     {
-      id: 6,
-      text: 'Add to Favorites',
-      action: null,
-      withIcon: <FiStar className={'icon'} />,
-    },
-    {
-      id: 7,
+      id: 4,
       text: 'Compress...',
       action: () => compressDesktopApp(appName),
       withIcon: <FiFolderPlus className={'icon'} />,
-      withUnderline: true,
-    },
-    {
-      id: 8,
-      text: 'Properties',
-      action: null,
-      withIcon: <FiInfo className={'icon'} />,
     },
   ];
 

@@ -19,7 +19,9 @@ export const Container = styled.div<ContainerProps>`
   flex-direction: column;
   flex-wrap: wrap;
   overflow: hidden;
-  transition: 0.15s transform ease-out, 0.15s opacity ease-out;
+  transition:
+    0.15s transform ease-out,
+    0.15s opacity ease-out;
 
   /* show/hide modal */
   background-color: #161622;

@@ -234,8 +234,13 @@ export const ScrollToTopFab = styled.button<{
   transform: ${({ $visible }) =>
     $visible ? 'translateY(0) scale(1)' : 'translateY(16px) scale(0.85)'};
   pointer-events: ${({ $visible }) => ($visible ? 'auto' : 'none')};
-  transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease,
-    border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
     background: ${({ themeMode }) =>

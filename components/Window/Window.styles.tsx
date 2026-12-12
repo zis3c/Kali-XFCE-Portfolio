@@ -8,7 +8,9 @@ const isOpenStyle = css`
 const isClosedStyle = css`
   visibility: hidden;
   opacity: 0;
-  transition: visibility 0.15s, opacity 0.15s ease;
+  transition:
+    visibility 0.15s,
+    opacity 0.15s ease;
 `;
 
 interface Props {

@@ -131,7 +131,10 @@ export const ProjectCard = styled.article<{
   gap: 20px;
   scroll-margin-top: 100px;
   scroll-margin-bottom: 100px;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
   ${({ isFocused }) =>
     isFocused &&
@@ -197,7 +200,9 @@ export const ProjectAvatar = styled.div<{ iconColor?: string }>`
     ${({ iconColor }) =>
       iconColor ? `${iconColor}33` : 'var(--border-strong)'};
   flex-shrink: 0;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
 
   @media (max-width: 640px) {
     width: 38px;
@@ -272,7 +277,9 @@ export const ProjectQuickGithub = styled.a`
   font-size: 17px;
   text-decoration: none;
   flex-shrink: 0;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 
   &:hover {
     border-color: var(--border-hover);
@@ -432,7 +439,9 @@ export const ContactLink = styled.a<{ $brandColor: string }>`
     color: ${({ $brandColor }) =>
       $brandColor === '#e2e8f0' ? 'var(--text)' : $brandColor};
     font-size: 17px;
-    transition: transform 0.2s ease, color 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
   }
 
   &:hover {
@@ -478,7 +487,9 @@ export const ProjectDemoLink = styled.a`
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 
   &:hover {
     border-color: var(--border-hover);

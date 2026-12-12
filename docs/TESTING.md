@@ -63,9 +63,9 @@ and pulled in the vulnerable webpack/tar/postcss toolchain.
 No high, critical, or moderate production advisories remain.
 
 Two moderate advisories stay open in development-only transitive packages:
-`glob` (Jest 27, commitizen) and `css-what` (Enzyme via Cheerio). Their patched
-versions require breaking toolchain upgrades, so they are accepted until Jest
-and Enzyme are migrated.
+`glob` (Jest) and `css-what` (Enzyme via Cheerio). Their patched versions
+require breaking toolchain upgrades, so they are accepted until Enzyme is
+migrated to React Testing Library.
 
 When the review date passes, the audit script fails until the allowlist is
 reviewed and renewed.

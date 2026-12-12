@@ -804,8 +804,8 @@ SYNOPSIS
             args[0] === 'status'
               ? `● kali.service - Kali Desktop Session\n     Loaded: loaded\n     Active: active (running)\n   Main PID: 842 (xfce4-session)\n      Tasks: 24\n     Memory: 142.8M`
               : args[0] === 'list-units'
-              ? `UNIT                      LOAD   ACTIVE SUB     DESCRIPTION\nsystemd-logind.service    loaded active running Login Service\nNetworkManager.service    loaded active running Network Manager\nxfce4-session.service     loaded active running Xfce Session`
-              : 'Usage: systemctl [OPTIONS...] COMMAND ...',
+                ? `UNIT                      LOAD   ACTIVE SUB     DESCRIPTION\nsystemd-logind.service    loaded active running Login Service\nNetworkManager.service    loaded active running Network Manager\nxfce4-session.service     loaded active running Xfce Session`
+                : 'Usage: systemctl [OPTIONS...] COMMAND ...',
           journalctl:
             'May 17 12:00:01 kali systemd[1]: Started Xfce Session.\nMay 17 12:00:02 kali xfwm4[856]: Window manager started.\nMay 17 12:00:03 kali xfce4-panel[860]: Panel loaded.',
           dpkg:

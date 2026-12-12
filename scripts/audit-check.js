@@ -26,7 +26,7 @@ if (result.error || !result.stdout || !result.stdout.trim()) {
 let report;
 try {
   report = JSON.parse(result.stdout);
-} catch (error) {
+} catch {
   console.error('Unable to parse npm audit output.');
   process.exit(1);
 }

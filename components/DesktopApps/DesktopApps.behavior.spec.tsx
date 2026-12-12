@@ -34,7 +34,7 @@ const mouseEvent = (target: unknown, currentTarget: unknown) =>
     },
     clientX: 10,
     clientY: 10,
-  } as unknown as React.MouseEvent<HTMLDivElement>);
+  }) as unknown as React.MouseEvent<HTMLDivElement>;
 
 type MouseHandler = (event: React.MouseEvent<HTMLDivElement>) => void;
 

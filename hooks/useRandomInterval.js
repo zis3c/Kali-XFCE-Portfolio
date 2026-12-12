@@ -9,7 +9,7 @@ export const useRandomInterval = (callback, minDelay, maxDelay) => {
     savedCallback.current = callback;
   }, [callback]);
   React.useEffect(() => {
-    let isEnabled =
+    const isEnabled =
       typeof minDelay === 'number' && typeof maxDelay === 'number';
     if (isEnabled) {
       const handleTick = () => {

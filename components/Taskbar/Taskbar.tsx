@@ -238,7 +238,8 @@ const PopupPanel = styled.div`
   border: 1px solid rgba(8, 10, 12, 0.92);
   min-width: 150px;
   z-index: 9999;
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.55),
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   padding: 4px 0;
 `;

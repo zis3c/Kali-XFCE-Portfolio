@@ -53,7 +53,7 @@ launcher, plus a minimal Portfolio Mode for quick reading.
 | UI         | React 18, styled-components 5                        |
 | State      | Redux 4, Redux Thunk                                 |
 | Testing    | Jest, Enzyme                                         |
-| Tooling    | ESLint, Prettier, Husky, lint-staged, Commitizen     |
+| Tooling    | ESLint, Prettier, Husky, lint-staged                 |
 | Security   | npm audit gate, CodeQL, Dependabot, security headers |
 | Deployment | Vercel                                               |
 
@@ -97,7 +97,6 @@ features stay disabled.
 | `npm run test`          | Run the Jest suite                                        |
 | `npm run test:coverage` | Run tests with coverage thresholds                        |
 | `npm run audit`         | Check production dependencies for high or critical issues |
-| `npm run cm`            | Commit with Commitizen                                    |
 
 ## Usage
 
@@ -198,7 +197,8 @@ branches. See `docs/TESTING.md` for the full test inventory.
 
 ## Security
 
-- Security headers are configured in `next.config.js`.
+- Security headers, including a Content Security Policy in production, are
+  configured in `next.config.js`.
 - `npm run audit` fails on unapproved high or critical production findings.
 - CodeQL and Dependabot run in GitHub Actions.
 - Do not report vulnerabilities in a public issue. Follow `SECURITY.md`.

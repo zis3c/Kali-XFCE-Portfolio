@@ -48,8 +48,8 @@ export const Wrapper = styled.section<{ themeMode: SimpleTheme }>`
   min-height: 100vh;
   background-color: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter',
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
   overflow-x: hidden;
   scroll-behavior: smooth;
 
@@ -134,7 +134,9 @@ export const ChapterNav = styled.nav`
     font-size: 13.5px;
     font-weight: 500;
     cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
+    transition:
+      color 0.15s ease,
+      background 0.15s ease;
 
     &:hover {
       color: var(--text);
@@ -177,7 +179,9 @@ export const PaletteTrigger = styled.button`
   border-radius: 8px;
   cursor: pointer;
   font-size: 16px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 
   &:hover {
     border-color: var(--border-hover);
@@ -213,7 +217,9 @@ export const ThemeToggle = styled.button`
   border-radius: 8px;
   cursor: pointer;
   font-size: 16px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 
   &:hover {
     border-color: var(--border-hover);
@@ -438,7 +444,9 @@ export const SocialButton = styled.a<{ iconColor?: string }>`
   font-size: 13.5px;
   font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease,
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
     transform 0.1s ease;
 
   svg {
@@ -529,7 +537,9 @@ export const PillarCard = styled.article<{ iconColor?: string }>`
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transition: border-color 0.18s ease, transform 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
 
   &:hover {
     border-color: var(--border-hover);
