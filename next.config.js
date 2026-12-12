@@ -11,6 +11,9 @@ const withBundleAnalyzer =
     : (config) => config;
 
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   reactStrictMode: true,
   compiler: {
     styledComponents: true,
