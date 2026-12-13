@@ -30,8 +30,9 @@ describe('PortfolioMode', () => {
       <PortfolioMode onBackToChooser={jest.fn()} />
     );
 
-    expect(queryStyledAll(container, Styled.ProjectCard)).toHaveLength(27);
+    expect(queryStyledAll(container, Styled.ProjectCard)).toHaveLength(28);
     expect(container.textContent).toContain('CloudSentinel');
+    expect(container.textContent).toContain('SkopSiapa');
   });
 
   it('filters projects by tag', () => {

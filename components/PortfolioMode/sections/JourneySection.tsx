@@ -39,9 +39,9 @@ const JourneySection = (): JSX.Element => {
               Cloud Security &amp; Hardware Firmware Projects
             </h3>
             <p className="time-desc">
-              Developing CloudSentinel, a real-time SSH honeypot and threat
-              monitoring dashboard, alongside custom ESP32-S3 hardware firmware
-              for RedLilyGO.
+              Developing CloudSentinel, an Azure SSH honeypot with automated
+              SOAR containment, live Next.js war room, and Android companion,
+              alongside custom ESP32-S3 hardware firmware for RedLilyGO.
             </p>
           </div>
         </Styled.TimelineItem>
