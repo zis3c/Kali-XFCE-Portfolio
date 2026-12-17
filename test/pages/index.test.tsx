@@ -14,6 +14,12 @@ const bootKali = () =>
 const portfolioNav = () =>
   screen.queryByRole('navigation', { name: 'Portfolio sections' });
 const loader = () => screen.queryByText(/Starting Kali Linux XFCE Desktop/);
+const openBootMenu = () => {
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Open system boot menu' })
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Return to Boot Menu' }));
+};
 
 describe('Home', () => {
   beforeEach(() => {
@@ -27,32 +33,30 @@ describe('Home', () => {
     jest.useRealTimers();
   });
 
-  it('starts on the boot chooser', () => {
+  it('starts in portfolio mode', () => {
     setup();
 
-    expect(bootPortfolio()).toBeInTheDocument();
-    expect(portfolioNav()).toBeNull();
+    expect(portfolioNav()).not.toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Portfolio Mode (default)' })
+    ).toBeNull();
   });
 
-  it('enters portfolio mode and returns to the chooser', () => {
+  it('returns to the chooser and re-enters portfolio mode', () => {
     setup();
+
+    openBootMenu();
+
+    expect(portfolioNav()).toBeNull();
+    expect(bootPortfolio()).toBeInTheDocument();
 
     fireEvent.click(bootPortfolio());
     expect(portfolioNav()).not.toBeNull();
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Open system boot menu' })
-    );
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Return to Boot Menu' })
-    );
-
-    expect(portfolioNav()).toBeNull();
-    expect(bootPortfolio()).toBeInTheDocument();
   });
 
   it('boots into Kali mode', () => {
     setup();
+    openBootMenu();
 
     fireEvent.click(bootKali());
 
@@ -61,6 +65,7 @@ describe('Home', () => {
 
   it('restarts back to the boot menu from a session action', () => {
     setup();
+    openBootMenu();
 
     fireEvent.click(bootKali());
 
@@ -76,14 +81,7 @@ describe('Home', () => {
 
   it('supports keyboard navigation and BIOS hints on the boot menu', () => {
     setup();
-
-    fireEvent.click(bootPortfolio());
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Open system boot menu' })
-    );
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Return to Boot Menu' })
-    );
+    openBootMenu();
 
     const activeClass = bootPortfolio().className;
 
@@ -112,6 +110,7 @@ describe('Home', () => {
 
   it('launches Portfolio Mode when pressing Enter on default boot option', () => {
     setup();
+    openBootMenu();
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));

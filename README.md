@@ -33,7 +33,7 @@ launcher, plus a minimal Portfolio Mode for quick reading.
 ## Highlights
 
 - Dual experience: Kali XFCE desktop or minimal Portfolio Mode
-- Boot chooser with keyboard navigation and a simulated BIOS screen
+- Opens in Portfolio Mode with a boot chooser to switch to the Kali desktop
 - Login flow with configurable demo password
 - Draggable, resizable windows with focus, minimize, and close states
 - Terminal emulator with a virtual filesystem and custom commands
@@ -102,8 +102,9 @@ features stay disabled.
 
 ### Boot chooser
 
-The first screen is a simulated BIOS boot menu. Use the arrow keys to select a
-target and press Enter, or click one of the boot options:
+The site opens directly in Portfolio Mode. Use the power button to open the
+simulated BIOS boot menu. Use the arrow keys to select a target and press
+Enter, or click one of the boot options:
 
 - **Portfolio Mode**: the minimal reading experience
 - **Kali Linux XFCE Mode**: the full desktop simulation

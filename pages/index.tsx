@@ -25,7 +25,7 @@ type ExperienceMode = 'chooser' | 'kali' | 'portfolio';
 /* ------------------------------------------------------------------ */
 
 const Home: NextPage<ServerProps> = ({ title }) => {
-  const [mode, setMode] = useState<ExperienceMode>('chooser');
+  const [mode, setMode] = useState<ExperienceMode>('portfolio');
   const [phase, setPhase] = useState<AppPhase>('boot');
   const [bootCycle, setBootCycle] = useState(0);
   const [selectedBootIndex, setSelectedBootIndex] = useState(0);
